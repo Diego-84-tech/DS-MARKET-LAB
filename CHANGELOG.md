@@ -1,3 +1,8 @@
+## WagerRoom 0.1.0 — 2026-12-21
+
+First development build with modular games, wallet, PVP deadlines, spectator settlement, community rooms and responsive lobby. Ten WagerRoom tests passed. See [verification details](wagerroom/README.md). No deployment.
+
+
 # Release notes
 
 ## 0.7.0 — 2026-11-15
