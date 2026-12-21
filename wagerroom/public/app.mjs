@@ -1,3 +1,5 @@
+import views from "./generated/_views.mjs";
+import { leaderboard, challenge } from "./boards.mjs";
 import { outcome } from "./results.mjs";
 import { clubs, tables } from "./directory.mjs";
 import { art, paths, shortcuts } from "./assets.mjs";
@@ -20,7 +22,7 @@ let s,
   page = invite ? "PVP" : "Home",
   busy = false,
   offset = 0,
-  animation;
+  cleanup;
 const now = () => Date.now() + offset;
 function err(message) {
   const e = modal.open ? $(".error") : $("[role=alert]");
@@ -47,10 +49,9 @@ async function request(action = "state", data = {}) {
   offset = s.now - Date.now();
 }
 function popup(title, content) {
-  clearTimeout(animation);
+  dispose();
   modal.innerHTML = `<div class="heading"><h2>${title}</h2>${button("close", "×")}</div><div class="stack">${content}<div class="error" role="status" hidden></div></div>`;
   if (!modal.open) {
-    modal.classList.remove("racing");
     modal.showModal();
   }
   modal.scrollTop = 0;
@@ -122,7 +123,7 @@ function markets() {
             s.catalog[k].name,
             s.catalog[k].type,
             view(k),
-            icon(k === "math" ? "Markets" : "Casino"),
+            icon(s.catalog[k].icon || "Markets"),
           ),
         )
         .join(""),
@@ -136,8 +137,19 @@ function render() {
   let extra = button("create", "＋ Create PVP"),
     body = "";
   if (page === "Home") {
-    body = `<section class="hero"><img src="${art.race}" alt=""><span class="tag">Engine generated</span><h2>Midnight Drag<br>Series</h2><div class="muted">Quarter mile · Race on demand</div>${button("race", "View race", "primary")}</section>
- <h2>Jump in</h2><div class="tiles">${shortcuts.map(([img, target, t]) => button(target, `<img src="${art[img]}" alt="">${t}`, "tile")).join("")}</div><h2>Open rooms</h2>${markets()}`;
+    const featured = Object.entries(s.catalog).find(([, g]) => g.hero);
+    const hero = featured?.[1].hero;
+    const tiles = [
+      ...shortcuts,
+      ...Object.entries(s.catalog)
+        .filter(([, g]) => g.shortcut)
+        .map(([target, g]) => ({ ...g.shortcut, target })),
+    ].sort((a, b) => a.order - b.order);
+    body =
+      (hero
+        ? `<section class="hero"><img src="${hero.image}" alt=""><span class="tag">${featured[1].type}</span><h2>${hero.lines.join("<br>")}</h2><div class="muted">${hero.caption}</div>${button(featured[0], hero.action, "primary")}</section>`
+        : "") +
+      `<h2>Jump in</h2><div class="tiles">${tiles.map(({ image, target, title }) => button(target, `<img src="${image}" alt="">${title}`, "tile")).join("")}</div><h2>Open rooms</h2>${markets()}`;
   } else if (page === "Markets") body = markets();
   else if (page === "PVP") {
     body =
@@ -292,25 +304,29 @@ function room(id) {
   popup(r.name, body);
   tick();
 }
-function quiz() {
-  const q = s.active;
-  popup(
-    "Speed Math",
-    '<div class="line"><b>Question ' +
-      q.number +
-      " / 100</b>" +
-      timer(q.end) +
-      '</div><h2 class="center math">' +
-      q.question +
-      "</h2>" +
-      form(
-        "answer",
-        '<input name="answer" required type="number" min="0" max="999" inputmode="numeric" aria-label="Answer" placeholder="Your answer">',
-        "Submit answer",
-      ) +
-      button("finish", "Finish now"),
-  );
-  $("dialog input").focus();
+function dispose() {
+  const fn = cleanup;
+  cleanup = null;
+  if (typeof fn === "function") fn();
+}
+const ui = () => ({
+  s,
+  popup,
+  button,
+  modal,
+  render,
+  timer,
+  form,
+  money,
+  row,
+  list,
+  sendInput: (type, value) =>
+    send("input", { round: s.active.id, type, value }),
+});
+function showActive() {
+  dispose();
+  cleanup = views[s.active.game].active(s.active, ui());
+  tick();
 }
 let resume;
 async function send(act, data = {}) {
@@ -318,10 +334,13 @@ async function send(act, data = {}) {
   busy = true;
   try {
     await request(act, data);
-    if (!s.result?.lanes) render();
-    if (s.active) quiz();
-    else if (s.result)
-      animation = outcome(s.result, { s, money, button, popup, modal, render });
+    if (s.result) dispose();
+    const view = views[s.result?.game];
+    if (!view?.delayBalance) render();
+    if (s.active) showActive();
+    else if (s.result) cleanup = outcome(s.result, view, ui());
+    else if (act === "publishScore" || act === "withdrawScore")
+      leaderboard(data.game, ui());
     else if (act === "register" && resume) {
       const next = resume;
       resume = null;
@@ -355,9 +374,27 @@ function go(k) {
   if (k === "retry") return send("state");
   if (!s || busy) return;
   if (s.active)
-    return k === "finish" ? send("finish", { round: s.active.id }) : quiz();
-  modal.close();
+    return k === "finish"
+      ? send("finish", { round: s.active.id })
+      : showActive();
+  dispose();
+  if (!["post", "practice", "withdraw"].includes(k.split("/")[0]))
+    modal.close();
   resume = null;
+  const [intent, id, key] = k.split("/");
+  if (intent === "board") return leaderboard(id, ui());
+  if (intent === "target") return challenge(id, key, ui());
+  if (intent === "post") return send("publishScore", { round: id, game: key });
+  if (intent === "withdraw") return send("withdrawScore", { game: id });
+  if (intent === "practice") {
+    const target = s.boards[id]?.find((e) => e.key === key);
+    return send("practice", {
+      game: id,
+      version: s.catalog[id].version,
+      target: key,
+      score: target?.score,
+    });
+  }
   if (k === "close") {
     render();
     return;
@@ -385,14 +422,24 @@ function go(k) {
   if (k === "daily" || k === "refill") return send(k);
   if (Object.hasOwn(s.catalog, k)) {
     const g = s.catalog[k];
+    const training =
+      (g.practice || g.ranking
+        ? button("practice/" + k, "Practice · No stake", "primary")
+        : "") +
+      (g.ranking ? button("board/" + k, "Top 10 · Challenge a score") : "");
+    if (views[k].offer)
+      return views[k].offer(g, { ...ui(), training, options, stake });
     return popup(
       g.name,
       `<p>${g.type} · ${g.rules}</p>${g.stats ? g.stats.map((v, i) => "<small>" + g.options[i] + " · " + v + "</small>").join("") : ""}` +
-        form(
-          "play",
-          `<input type="hidden" name="game" value="${k}">${options(g.options, g.returns)}${stake()}<small>Multiplier includes your stake. Virtual money only.</small>`,
-          "Place bet & start",
-        ),
+        training +
+        (g.practiceOnly
+          ? ""
+          : form(
+              "play",
+              `<input type="hidden" name="version" value="${g.version}"><input type="hidden" name="game" value="${k}">${options(g.options, g.returns)}${stake()}<small>Multiplier includes your stake. Virtual money only.</small>`,
+              "Place bet & start",
+            )),
     );
   }
   page = k;
@@ -406,7 +453,7 @@ document.onclick = (e) => {
 document.onsubmit = (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(e.target));
-  for (const k of ["stake", "minutes", "answer", "pick", "number"])
+  for (const k of ["stake", "minutes", "answer", "pick", "number", "version"])
     if (k in data) data[k] = Number(data[k]);
   if (s.active) data.round = s.active.id;
   send(e.target.dataset.act, data);
@@ -416,9 +463,7 @@ modal.oncancel = (e) => {
 };
 modal.onclose = () => {
   if (!modal.open) {
-    clearTimeout(animation);
-    if (modal.classList.contains("racing")) render();
-    modal.classList.remove("racing");
+    dispose();
   }
 };
 setInterval(tick, 250);

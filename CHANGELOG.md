@@ -1,3 +1,9 @@
+## WagerRoom 0.2.0 — 2026-12-21
+
+- Discover independent game folders and keep timed rounds pinned to their original rules. Migrate racing, coin flips and Speed Math. Support pausing new starts while existing rounds finish.
+- Add optional alias-based Speed Math Top 10 and fixed-target practice challenges. No new wagering or sign-in. Include a reusable client input guard for future cue games.
+- All 16 tests passed, including a temporary fourth game, old quiz resume and no-stake challenges. Local browser checks passed at 320, 390 and 1366 pixels. No physical-device verification. See wagerroom/MODULES.md.
+
 ## WagerRoom 0.1.1 — 2026-12-21
 
 Connect automatic Netlify branch deploys for development, exclude the test site from search indexing, and document the future production branch in [the launch checklist](wagerroom/README.md#before-going-live). No production release.

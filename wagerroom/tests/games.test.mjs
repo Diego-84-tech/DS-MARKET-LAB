@@ -29,8 +29,11 @@ function world() {
 test("registry, artwork, version and isolated hosting", () => {
   for (const path of Object.values(art))
     assert.ok(existsSync("public/" + path));
-  assert.equal(Object.keys(catalog).length, 3);
-  assert.equal(world().act("a").version, "0.1.1");
+  for (const id of ["math", "race", "coins"]) assert.ok(catalog[id]?.rules);
+  assert.equal(
+    world().act("a").version,
+    JSON.parse(readFileSync("package.json")).version,
+  );
   const conf = readFileSync("../netlify.toml", "utf8");
   assert.match(conf, /publish = "wagerroom\/public"/);
   assert.match(conf, /directory = "wagerroom\/functions"/);

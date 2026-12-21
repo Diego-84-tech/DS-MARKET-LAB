@@ -1,7 +1,14 @@
+import {
+  begin,
+  advance,
+  publicRound,
+  boards,
+  publish,
+} from "./engines/rounds.mjs";
 import { economy, deadlines } from "./settings.mjs";
 import { randomInt, randomUUID } from "node:crypto";
-import { games, catalog } from "./engines/registry.mjs";
-import { record, fund, pay } from "./engines/wallet.mjs";
+import { currentCatalog } from "./engines/registry.mjs";
+import { record } from "./engines/wallet.mjs";
 import { check, rooms, sweep, visible, templates } from "./engines/rooms.mjs";
 import pkg from "./package.json" with { type: "json" };
 export const empty = () => ({ players: {}, rooms: [] });
@@ -13,15 +20,14 @@ export function tick(
   sweep(db, now, random);
   for (const p of Object.values(db.players)) {
     if (p.active && p.active.end + 2500 < now) {
-      p.last = finish(p, p.active.answers, now);
+      p.last = advance(
+        p,
+        { action: "finish", round: p.active.id },
+        now,
+        random,
+      );
     }
   }
-}
-function finish(p, answers, now) {
-  const q = p.active;
-  const result = pay(p, q, games[q.game].grade(q, answers), now);
-  delete p.active;
-  return result;
 }
 export function handle(
   db,
@@ -44,7 +50,7 @@ export function handle(
     record(p, "Welcome balance", economy.start, now);
   }
   let result;
-  const { action, stake, pick, game } = req;
+  const { action } = req;
   if (action !== "state") {
     check(
       req.revision === p.revision,
@@ -66,50 +72,15 @@ export function handle(
       );
       p.registered = true;
       p.name = req.name;
-    } else if (action === "play") {
-      check(Object.hasOwn(games, game) && !p.active);
-      const g = games[game];
-      check(Number.isInteger(pick) && g.options[pick]);
-      const bet = {
-        id: randomUUID(),
-        game,
-        name: g.name,
-        stake,
-        pick,
-        mult: g.returns[pick],
-      };
-      fund(p, stake, g.name + " · " + g.options[pick], now);
-      const outcome = g.run(random);
-      if (g.grade)
-        p.active = {
-          ...bet,
-          ...outcome,
-          end: now + outcome.seconds * 1000,
-          answers: [],
-        };
-      else result = pay(p, bet, outcome, now);
-    } else if (action === "answer" || action === "finish") {
-      if (!p.active && p.last) {
-        result = p.last;
-        delete p.last;
-      } else {
-        check(p.active && p.active.id === req.round);
-        const q = p.active;
-        if (action === "answer" && now <= q.end) {
-          check(
-            Number.isInteger(req.answer) &&
-              req.answer >= 0 &&
-              req.answer <= 999,
-          );
-          q.answers.push(req.answer);
-        }
-        if (
-          action === "finish" ||
-          now >= q.end ||
-          q.answers.length === q.questions.length
-        )
-          result = finish(p, q.answers, now);
-      }
+    } else if (action === "play" || action === "practice")
+      result = begin(db, p, req, now, random);
+    else if (["answer", "finish", "input"].includes(action))
+      result = advance(p, req, now, random);
+    else if (action === "publishScore") publish(db, p, req, now);
+    else if (action === "withdrawScore") {
+      for (const group of Object.values(db.boards ?? {}))
+        for (const [version, rows] of Object.entries(group))
+          group[version] = rows.filter((row) => row.key !== p.boardKey);
     } else if (action === "daily") {
       check(!(p.daily > now), "Already collected");
       record(p, "Daily reward", economy.daily, now);
@@ -129,11 +100,12 @@ export function handle(
       p.refill = now + economy.refillDelay;
     } else rooms(db, id, p, req, now, randomUUID);
   }
-  const q = p.active;
+
   return {
     version: pkg.version,
     now,
-    catalog,
+    catalog: currentCatalog(),
+    boards: boards(db, p),
     templates,
     stakes: economy.stakes,
     economy,
@@ -151,13 +123,7 @@ export function handle(
       refill: p.refill,
       misses: p.misses,
     },
-    active: q && {
-      id: q.id,
-      question: q.questions[q.answers.length][0],
-      number: q.answers.length + 1,
-      end: q.end,
-      stake: q.stake,
-    },
+    active: publicRound(p),
     rooms: visible(db, id, p, req.invite, now),
   };
 }

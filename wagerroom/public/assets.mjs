@@ -16,7 +16,6 @@ export const paths = {
   More: "M4 12h1M11 12h1M18 12h1",
 };
 export const shortcuts = [
-  ["poker", "Casino", "Texas Hold’em"],
-  ["quiz", "math", "Pop Quiz"],
-  ["community", "Community", "Community"],
+  { order: 10, title: "Texas Hold’em", image: art.poker, target: "Casino" },
+  { order: 30, title: "Community", image: art.community, target: "Community" },
 ];

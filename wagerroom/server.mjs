@@ -41,7 +41,7 @@ createServer(async (req, res) => {
       return;
     }
     const path = url.pathname === "/" ? "/index.html" : url.pathname;
-    if (!/^\/[a-z0-9./-]+$/i.test(path) || path.includes("..")) throw Error();
+    if (!/^\/[a-z0-9_./-]+$/i.test(path) || path.includes("..")) throw Error();
     const data = readFileSync("public" + path);
     res.setHeader(
       "Content-Type",

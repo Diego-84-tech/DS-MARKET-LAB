@@ -1,28 +1,23 @@
-export function outcome(r, { s, money, button, popup, modal, render }) {
-  const summary = `<div class="num">${r.status} · ${money(r.paid)}</div><p>${r.detail}</p><p>Stake ${money(r.stake)} · Balance ${money(s.player.cash)}</p>${button("close", "Done", "primary")}`;
-  if (r.lanes) {
-    popup(
-      "Quarter mile",
-      r.lanes
-        .map(
-          (l, i) =>
-            `<b>${s.catalog.race.options[i]}</b><div class="track"><div class="car ${i ? "orange" : ""}" style="--time:${l.elapsed}ms;--wait:${l.reaction}ms"></div></div>`,
-        )
-        .join("") +
-        "<p>Engine generated · Timing includes reaction and elapsed time.</p>",
-    );
-    modal.getBoundingClientRect();
-    modal.classList.add("racing");
-    return setTimeout(
-      () => {
-        render();
-        popup("Race result", summary);
-      },
-      Math.max(...r.lanes.map((l) => l.time)) + 100,
-    );
-  } else
-    popup(
-      "Result",
-      (r.flips ? "<b>" + r.flips.join("　") + "</b>" : "") + summary,
-    );
+export function outcome(r, view, ui) {
+  const { s, button, money, popup } = ui;
+  const g = s.catalog[r.game];
+  const title = r.practice
+    ? r.target
+      ? r.beaten
+        ? "Target beaten"
+        : "Target not beaten"
+      : "Practice result"
+    : r.status + " · " + money(r.paid);
+  const receipt = r.practice
+    ? (r.target ? "Target " + r.target.score + " · " : "") +
+      "Practice · No balance change"
+    : "Stake " + money(r.stake) + " · Balance " + money(s.player.cash);
+  const share =
+    r.canShare && g?.ranking
+      ? "<small>Optional · Share only your best score under a player alias. Anyone with the test link can see it.</small>" +
+        button("post/" + r.id + "/" + r.game, "Submit to Top 10")
+      : "";
+  const summary = `<div class="num">${title}</div><p>${r.detail}</p><p>${receipt}</p>${share}${button("close", "Done", "primary")}`;
+  if (view?.result) return view.result(r, { ...ui, summary });
+  popup("Result", summary);
 }

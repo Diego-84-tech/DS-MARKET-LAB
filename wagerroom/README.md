@@ -1,4 +1,8 @@
-# WagerRoom 0.1.1 · development
+# WagerRoom 0.2.0
+
+[Game module guide](MODULES.md) · [Development roadmap](ROADMAP.md)
+
+Open Pop Quiz for Speed Math practice and the optional Top 10. Challenges compare against a visible score and never charge a stake. Practice scores are unverified. Guest profiles remain browser-specific. Quick Draw and other future games are not installed. The 0.1.0 notes below are historical. · development
 
 [Open the development site](https://development--wagerroom.netlify.app) · [Netlify project](https://app.netlify.com/projects/wagerroom)
 
@@ -12,7 +16,7 @@ GitHub pushes to `development` automatically update the WagerRoom branch deploy.
 
 Use Node 24. From the repository root run `npm ci`, `npm --prefix wagerroom test`, then `npm --prefix wagerroom start` for a loopback session on port 4179. Development records stay in the ignored wagerroom/.runtime directory. Separate browser profiles simulate different players.
 
-## Replacement guide
+## Original replacement guide (0.1.0, superseded by MODULES.md)
 
 - Replace individual files in public/images or update public/assets.mjs for paths and lobby tiles. public/directory.mjs holds the preview tables and clubs. public/style.css contains the theme and layout.
 - Update settings.mjs for the starting balance, stakes, rewards, room durations and probation. Use cents and milliseconds. Preserve existing wallet balances.
