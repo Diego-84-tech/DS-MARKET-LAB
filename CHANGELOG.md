@@ -1,3 +1,7 @@
+## WagerRoom 0.1.1 — 2026-12-21
+
+Connect automatic Netlify branch deploys for development, exclude the test site from search indexing, and document the future production branch in [the launch checklist](wagerroom/README.md#before-going-live). No production release.
+
 ## WagerRoom 0.1.0 — 2026-12-21
 
 First development build with modular games, wallet, PVP deadlines, spectator settlement, community rooms and responsive lobby. Ten WagerRoom tests passed. See [verification details](wagerroom/README.md). No deployment.

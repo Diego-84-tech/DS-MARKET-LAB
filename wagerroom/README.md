@@ -1,6 +1,14 @@
-# WagerRoom 0.1.0 · development
+# WagerRoom 0.1.1 · development
 
-Private virtual-money prototype on DS-MARKET-LAB's development branch. Market Lab 0.9.0 remains on main. This branch serves only wagerroom/public and wagerroom/functions. Do not merge this branch into Market Lab or connect automatic publishing. The WagerRoom project has no Git link.
+[Open the development site](https://development--wagerroom.netlify.app) · [Netlify project](https://app.netlify.com/projects/wagerroom)
+
+GitHub pushes to `development` automatically update the WagerRoom branch deploy. Verify Netlify's ready branch deploy matches the pushed commit. Only `wagerroom/public` and `wagerroom/functions` belong to this app. The URL is for testing and can be accessed by anyone with the link. Use fictional test data only.
+
+## Before going live
+
+**Do not create the production branch until the owner explicitly authorizes launch.** Netlify reserves the name `wagerroom-production` for production. Creating it may publish immediately. At launch, verify accounts and separate production storage from the development data, then create that branch from the approved, tested WagerRoom commit on `development`. Check the production deployment and version. Never deploy WagerRoom from `main` or merge it there. That branch preserves DS Market Lab 0.9.0.
+
+## Local verification
 
 Use Node 24. From the repository root run `npm ci`, `npm --prefix wagerroom test`, then `npm --prefix wagerroom start` for a loopback session on port 4179. Development records stay in the ignored wagerroom/.runtime directory. Separate browser profiles simulate different players.
 
