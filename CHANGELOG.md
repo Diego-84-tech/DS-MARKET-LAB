@@ -1,3 +1,9 @@
+## WagerRoom 0.3.0 — 2026-12-21
+
+- Add platform module registration, two simulated indices with line and candle views, timed settlement and wallet holds.
+- Add PVP series, scores and times, community ballots and private NOVA CODE and Apex Rush data previews. Keep new game ideas parked.
+- All 23 automated tests passed. Local browser checks covered 320, 390 and 1366 pixels and separate competitor and spectator sessions. Physical devices and automatic source transfers remain unverified.
+
 ## WagerRoom 0.2.0 — 2026-12-21
 
 - Discover independent game folders and keep timed rounds pinned to their original rules. Migrate racing, coin flips and Speed Math. Support pausing new starts while existing rounds finish.

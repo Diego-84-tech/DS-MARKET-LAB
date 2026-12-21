@@ -1,44 +1,19 @@
+import { configure } from "../platform/contests.mjs";
+import { count } from "../platform/polls.mjs";
 import { economy, deadlines } from "../settings.mjs";
-import { fund, pay, record } from "./wallet.mjs";
+import { fund, record } from "./wallet.mjs";
 export const templates = [
   "Quarter-mile foot race",
   "Pool · first to 3",
   "Best of 5",
 ];
-export function check(ok, message = "That action is unavailable") {
-  if (!ok) throw Error(message);
-}
-export function close(db, r, winner, detail, now, abandoned = false) {
-  check(!r.closed);
-  r.closed = { winner, detail, abandoned };
-  if (r.kind === "PVP") {
-    if (!r.players[1]) {
-      record(
-        db.players[r.players[0]],
-        "Unmatched · stake returned",
-        r.stake,
-        now,
-      );
-      return;
-    }
-    r.players.forEach((id, i) => {
-      const p = db.players[id];
-      if (abandoned) {
-        p.profit -= r.stake;
-        p.misses++;
-        if (p.misses >= deadlines.warningLimit)
-          p.block = now + deadlines.probation;
-        record(p, r.name + " · forfeited", 0, now, detail);
-      } else pay(p, { ...r, pick: i, mult: 2 }, r.closed, now);
-    });
-  }
-  for (const [id, bet] of Object.entries(r.bets))
-    pay(db.players[id], bet, r.closed, now);
-}
+import { check, close } from "./settlement.mjs";
+export { check, close };
 export function sweep(db, now, random) {
   for (const r of db.rooms) {
     if (r.closed || now < r.end) continue;
-    if (r.kind === "Community")
+    if (r.poll) count(db, r, now);
+    else if (r.kind === "Community")
       close(db, r, r.number > 50 ? 0 : 1, "Secret number was " + r.number, now);
     else if (!r.players[1]) close(db, r, -1, "No opponent joined", now);
     else {
@@ -78,19 +53,21 @@ export function rooms(db, id, p, req, now, uuid) {
   }
   check(p.registered, "Register a player name in Profile first");
   if (action === "create") {
+    const spec = configure(req);
     check(
-      templates.includes(req.name) &&
+      (spec || templates.includes(req.name)) &&
         deadlines.matchMinutes.includes(req.minutes),
     );
     check(
       !(p.block > now),
       "PVP creation temporarily paused after repeat forfeitures",
     );
-    fund(p, stake, req.name, now);
+    fund(p, stake, spec?.name ?? req.name, now);
     db.rooms.unshift({
       id: uuid(),
       kind: "PVP",
-      name: req.name,
+      name: spec?.name ?? req.name,
+      tracker: spec?.tracker,
       private: !!req.private,
       minutes: req.minutes,
       players: [id],
@@ -115,7 +92,8 @@ export function rooms(db, id, p, req, now, uuid) {
     r.lock = now + Math.min(deadlines.spectator, r.minutes * 15000);
   } else if (action === "report") {
     check(
-      r.kind === "PVP" &&
+      !r.tracker &&
+        r.kind === "PVP" &&
         r.players.includes(id) &&
         r.players.length === 2 &&
         [0, 1].includes(pick),
@@ -125,7 +103,12 @@ export function rooms(db, id, p, req, now, uuid) {
     if (r.players.every((key) => r.votes[key] === pick))
       close(db, r, pick, "Confirmed · " + r.names[pick] + " won", now);
   } else if (action === "spectate") {
-    check(!r.players.includes(id) && !r.bets[id] && [0, 1].includes(pick));
+    check(
+      !Object.hasOwn(r.ballots ?? {}, id) &&
+        !r.players.includes(id) &&
+        !r.bets[id] &&
+        [0, 1].includes(pick),
+    );
     check(
       r.kind === "Community" ? p.unlock > now : !r.private && now < r.lock,
       "Betting closed",
@@ -158,5 +141,16 @@ export function visible(db, id, p, invite, now) {
       reported: r.votes?.[id],
       ticket: r.bets[id],
       participants: Object.keys(r.bets).length,
+      poll: r.poll,
+      minimum: r.minimum,
+      ballotCount: Object.keys(r.ballots ?? {}).length,
+      voted: r.ballots?.[id],
+      tracker: r.tracker && {
+        ...r.tracker,
+        proposals: undefined,
+        mine: r.tracker.proposals[r.players.indexOf(id)],
+        pending: r.tracker.proposals.some((v) => v !== null),
+        conflict: r.tracker.proposals.every((v) => v !== null),
+      },
     }));
 }

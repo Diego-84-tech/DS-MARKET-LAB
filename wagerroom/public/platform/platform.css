@@ -1,0 +1,133 @@
+.market {
+  background: linear-gradient(155deg, #142126, #101419 55%);
+  max-width: 1100px;
+}
+.selectors,
+.choices {
+  display: flex;
+  gap: 6px;
+}
+.selectors button {
+  font-size: 14px;
+  padding: 8px 13px;
+  background: #101417;
+  color: #bbc9d2;
+}
+.selectors .selected {
+  background: #15382e;
+  color: #83f7c0;
+  border-color: #348469;
+}
+.prices {
+  margin: 20px 0 8px;
+}
+.market small {
+  font-variant-numeric: tabular-nums;
+}
+.priceplot {
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  display: block;
+  margin: 10px auto;
+}
+.market p,
+details p {
+  margin: 14px 0 8px;
+}
+.negative {
+  color: #ff8292;
+}
+.choices {
+  margin: 12px 0;
+  gap: 12px;
+}
+.choices button {
+  flex: 1;
+}
+.down {
+  color: #ffabb6;
+  background: #41202b;
+  border-color: #894354;
+}
+.position {
+  border: 1px solid #77623a;
+  background: #221e16;
+  color: #ffda8b;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+details {
+  margin: 14px 0;
+}
+details[open] summary {
+  margin-bottom: 12px;
+}
+.past {
+  font-size: 14px;
+}
+[hidden] {
+  display: none !important;
+}
+dialog h2 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+dialog .stack,
+form,
+form label,
+form select {
+  min-width: 0;
+}
+dialog form select {
+  width: 100%;
+}
+dialog .stack p {
+  overflow-wrap: anywhere;
+}
+.imports {
+  margin-top: 22px;
+}
+.imports input {
+  width: 100%;
+}
+.trace {
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 520px) {
+  .market {
+    padding: 13px;
+  }
+  .selectors button {
+    font-size: 12px;
+    padding: 8px 9px;
+  }
+  .market .num {
+    font-size: 26px;
+  }
+  .market .line {
+    gap: 7px;
+  }
+  .prices {
+    margin-top: 12px;
+  }
+  .choices button {
+    padding: 10px 6px;
+  }
+  .market small {
+    font-size: 12px;
+  }
+  .market .priceplot {
+    margin: 2px 0;
+  }
+  .market .prices .selectors button {
+    min-height: 36px;
+  }
+}

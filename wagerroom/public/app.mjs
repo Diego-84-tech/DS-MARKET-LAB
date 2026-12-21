@@ -1,3 +1,14 @@
+import { overview, ticketForm, activity } from "./platform/markets.mjs";
+import {
+  picker,
+  tracker,
+  scoreboard,
+  pollForm,
+  poll,
+} from "./platform/competition.mjs";
+import { importPanel, inspectFile } from "./platform/sources.mjs";
+let indexId = "velocity",
+  chartMode = "line";
 import views from "./generated/_views.mjs";
 import { leaderboard, challenge } from "./boards.mjs";
 import { outcome } from "./results.mjs";
@@ -16,7 +27,7 @@ const row = (title, sub, end = "", ico = "") =>
   `<div class="row">${ico}<div class="grow"><b>${title}</b><small>${sub}</small></div>${end}</div>`;
 const list = (s) => '<div class="list">' + s + "</div>";
 const warning =
-  "If both competitors do not confirm the same winner by the deadline, both forfeit. A random simulation settles spectator bets only.";
+  "Once matched, both competitors forfeit if they fail to agree on the required results by the deadline. A random simulation settles spectator bets only.";
 const invite = new URL(location.href).searchParams.get("invite");
 let s,
   page = invite ? "PVP" : "Home",
@@ -40,6 +51,7 @@ async function request(action = "state", data = {}) {
       action,
       revision: s?.player.revision,
       invite,
+      chart: page === "Markets" ? indexId : undefined,
       ...data,
     }),
   });
@@ -150,8 +162,16 @@ function render() {
         ? `<section class="hero"><img src="${hero.image}" alt=""><span class="tag">${featured[1].type}</span><h2>${hero.lines.join("<br>")}</h2><div class="muted">${hero.caption}</div>${button(featured[0], hero.action, "primary")}</section>`
         : "") +
       `<h2>Jump in</h2><div class="tiles">${tiles.map(({ image, target, title }) => button(target, `<img src="${image}" alt="">${title}`, "tile")).join("")}</div><h2>Open rooms</h2>${markets()}`;
-  } else if (page === "Markets") body = markets();
-  else if (page === "PVP") {
+  } else if (page === "Markets") {
+    body =
+      '<div id="indices">' +
+      overview(ui(), indexId, chartMode) +
+      "</div>" +
+      importPanel() +
+      '<h2>Open rooms</h2><div id="roomlist">' +
+      markets() +
+      "</div>";
+  } else if (page === "PVP") {
     body =
       "<p>" +
       warning +
@@ -170,11 +190,26 @@ function render() {
         ? "<p>Access expires in " +
           timer(p.unlock) +
           ". Your own answer is off limits for betting.</p><h2>Secret numbers</h2>" +
-          list(roomRows((r) => r.kind === "Community"))
-        : `<form data-act="contribute" class="box"><h3>Give one, play many</h3><p>Pick a secret number to create a ${s.deadlines.community / 60000}-minute room. Other players predict which half it falls in. Earn ${money(s.economy.contribution)} and unlock this session.</p><label>Secret number<input required type="number" name="number" min="1" max="100" placeholder="1 to 100"></label>${action("Submit & enter")}</form>`;
+          list(
+            roomRows((r) => r.kind === "Community" && !r.poll) ||
+              row(
+                "No number rooms",
+                "Secret numbers from other players appear here.",
+              ),
+          ) +
+          "<h2>Community votes</h2>" +
+          list(
+            roomRows((r) => r.poll) ||
+              row(
+                "No active votes",
+                "A player can start a poll when entering Community.",
+              ),
+          )
+        : `<form data-act="contribute" class="box"><h3>Give one, play many</h3><p>Pick a secret number to create a ${s.deadlines.community / 60000}-minute room. Other players predict which half it falls in. Earn ${money(s.economy.contribution)} and unlock this session.</p><label>Secret number<input required type="number" name="number" min="1" max="100" placeholder="1 to 100"></label>${action("Submit & enter")}</form>` +
+          pollForm(ui());
   } else if (page === "Wallet") {
     extra = button("Profile");
-    body = `<div class="box stack"><div class="line"><div>Available<div class="num good">${money(p.cash)}</div></div><div>Betting P&amp;L<div class="num">${money(p.profit)}</div></div></div><p>Virtual dollars only. Rewards are excluded from betting profit.</p>${p.daily > now() ? "Daily reward in " + timer(p.daily) : button("daily", "Claim daily " + money(s.economy.daily), "primary")}${!p.cash && !(p.refill > now()) ? button("refill", "Emergency " + money(s.economy.refill) + " refill") : ""}</div><h2>Activity</h2>${list(p.history.map((h) => row(h.label, new Date(h.now).toLocaleString() + " · Balance " + money(h.balance) + (h.detail ? "<br>" + h.detail : ""), '<strong class="' + (h.amount > 0 ? "good" : "") + '">' + money(h.amount) + "</strong>")).join(""))}`;
+    body = `<div class="box stack"><div class="line"><div>Available<div class="num good">${money(p.cash)}</div></div><div>Betting P&amp;L<div class="num">${money(p.profit)}</div></div></div><p>Virtual dollars only. Rewards are excluded from betting profit.</p>${p.daily > now() ? "Daily reward in " + timer(p.daily) : button("daily", "Claim daily " + money(s.economy.daily), "primary")}${!p.cash && !s.holds.length && !(p.refill > now()) ? button("refill", "Emergency " + money(s.economy.refill) + " refill") : ""}</div>${activity(ui())}<h2>Activity</h2>${list(p.history.map((h) => row(h.label, new Date(h.now).toLocaleString() + " · Balance " + money(h.balance) + (h.detail ? "<br>" + h.detail : ""), '<strong class="' + (h.amount > 0 ? "good" : "") + '">' + money(h.amount) + "</strong>")).join(""))}`;
   } else if (page === "Profile") {
     extra = button("Wallet");
     body = `<div class="box stack"><h3>${p.name}</h3><p>Development profile linked to this browser for 30 days. Clearing cookies loses access. Virtual funds have no cash value.</p>${p.registered ? "PVP forfeitures · " + p.misses : registration()}</div>`;
@@ -244,7 +279,7 @@ function create() {
     `<p>${warning} Unmatched offers expire after ${s.deadlines.invite / 60000} minutes and return your stake.</p>` +
       form(
         "create",
-        `<label>Competition<select name="name">${s.templates.map((t) => "<option>" + t + "</option>").join("")}</select></label><label>Time to confirm after joining<select name="minutes">${s.deadlines.matchMinutes.map((t) => '<option value="' + t + '">' + t + " minutes</option>").join("")}</select></label>${stake()}<label class="row"><input type="checkbox" name="private">Private invite only</label>`,
+        `${picker(s)}<label id="preset">Competition<select name="name">${s.templates.map((t) => "<option>" + t + "</option>").join("")}</select></label><label>Time to confirm after joining<select name="minutes">${s.deadlines.matchMinutes.map((t) => '<option value="' + t + '">' + t + " minutes</option>").join("")}</select></label>${stake()}<label class="row"><input type="checkbox" name="private">Private invite only</label>`,
         "Create & lock stake",
       ),
   );
@@ -265,6 +300,7 @@ function room(id) {
       " each</h3><p>" +
       warning +
       "</p>";
+  body += scoreboard(r);
   if (!r.closed) {
     const ref = '<input type="hidden" name="room" value="' + r.id + '">';
     if (r.mySeat < 0 && !s.player.registered) body += registration();
@@ -274,6 +310,7 @@ function room(id) {
           ? "<p>Waiting for an opponent. Unmatched stakes are returned.</p>" +
             button("share/" + id, "Copy invite link")
           : form("join", ref, "Join for " + money(r.stake));
+    else if (r.tracker && r.mySeat >= 0) body += tracker(r, ref, ui());
     else if (r.mySeat >= 0)
       body += pvp
         ? (r.reported != null
@@ -289,6 +326,7 @@ function room(id) {
         " · " +
         money(r.ticket.stake) +
         "</p>";
+    else if (r.poll) body += poll(r, ref, ui());
     else if (pvp && now() >= r.lock) body += "Spectator betting closed";
     else
       body +=
@@ -301,6 +339,7 @@ function room(id) {
           "Place virtual bet",
         );
   }
+  if (!r.closed) body += button("refresh/" + r.id, "Refresh room");
   popup(r.name, body);
   tick();
 }
@@ -318,6 +357,8 @@ const ui = () => ({
   timer,
   form,
   money,
+  stake,
+  options,
   row,
   list,
   sendInput: (type, value) =>
@@ -333,7 +374,7 @@ async function send(act, data = {}) {
   if (busy) return;
   busy = true;
   try {
-    await request(act, data);
+    await request(act === "refresh" ? "state" : act, data);
     if (s.result) dispose();
     const view = views[s.result?.game];
     if (!view?.delayBalance) render();
@@ -348,6 +389,7 @@ async function send(act, data = {}) {
       go(next);
     } else if (
       act === "create" ||
+      ["track", "vote", "refresh"].includes(act) ||
       act === "join" ||
       act === "report" ||
       act === "spectate"
@@ -362,6 +404,21 @@ async function send(act, data = {}) {
         render();
         room(r.id);
       }
+    } else if (act === "openPosition") {
+      const ticket = s.platform.markets.tickets.find(
+        (t) => t.source.id === data.symbol,
+      );
+      popup(
+        "Prediction locked",
+        "<b>" +
+          ticket.name +
+          "</b><p>" +
+          money(ticket.stake) +
+          " held · Closes in " +
+          timer(ticket.end) +
+          "</p>" +
+          button("close", "Done", "primary"),
+      );
     } else modal.close();
   } catch (e) {
     err(e.message);
@@ -382,6 +439,20 @@ function go(k) {
     modal.close();
   resume = null;
   const [intent, id, key] = k.split("/");
+  if (intent === "refresh") return send("refresh", { room: id });
+  if (intent === "predict") return ticketForm(ui(), id, key);
+  if (intent === "chart") {
+    chartMode = id;
+    $("#indices").innerHTML = overview(ui(), indexId, chartMode);
+    tick();
+    return;
+  }
+  if (intent === "index" || k === "Markets") {
+    if (intent === "index") indexId = id;
+    page = "Markets";
+    if (intent !== "index") window.scrollTo(0, 0);
+    return send("state");
+  }
   if (intent === "board") return leaderboard(id, ui());
   if (intent === "target") return challenge(id, key, ui());
   if (intent === "post") return send("publishScore", { round: id, game: key });
@@ -450,11 +521,26 @@ document.onclick = (e) => {
   const btn = e.target.closest("[data-go]");
   if (btn) go(btn.dataset.go);
 };
+document.onchange = ({ target }) => {
+  if (target.dataset.import) return inspectFile(target);
+  if (target.name === "tracker") {
+    const custom = !!target.value;
+    $("#match-title").hidden = !custom;
+    $("#match-title input").disabled = !custom;
+    $("#preset").hidden = custom;
+    $("#preset select").disabled = custom;
+  }
+};
 document.onsubmit = (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(e.target));
   for (const k of ["stake", "minutes", "answer", "pick", "number", "version"])
     if (k in data) data[k] = Number(data[k]);
+  if (data.sequence) {
+    data.sequence = Number(data.sequence);
+    data.values = data.pick ?? [Number(data.value0), Number(data.value1)];
+  }
+  if (e.target.dataset.act === "openPosition") data.latest = true;
   if (s.active) data.round = s.active.id;
   send(e.target.dataset.act, data);
 };
@@ -466,20 +552,34 @@ modal.onclose = () => {
     dispose();
   }
 };
+let lastUpdate = Date.now();
 setInterval(tick, 250);
 setInterval(async () => {
   if (!s || busy || modal.open || s.active || document.hidden || $("main form"))
     return;
+  if (page !== "Markets" && Date.now() - lastUpdate < 7500) return;
+  if (
+    page === "Markets" &&
+    s.platform.markets.points.at(-1)?.time + 5000 > now()
+  )
+    return;
+  lastUpdate = Date.now();
   busy = true;
   try {
     await request();
-    render();
+    if (page === "Markets" && $("#indices") && !s.active) {
+      $(".cash").textContent = money(s.player.cash);
+      const expanded = $(".past")?.open;
+      $("#indices").innerHTML = overview(ui(), indexId, chartMode);
+      if (expanded && $(".past")) $(".past").open = true;
+      $("#roomlist").innerHTML = markets();
+    } else render();
   } catch {
     err("Connection lost. Retrying…");
   } finally {
     busy = false;
   }
-}, 8000);
+}, 1250);
 await send("state");
 if (invite && s?.rooms.some((r) => r.id === invite) && !s.active)
   go("room/" + invite);

@@ -1,3 +1,4 @@
+import platform from "./platform/index.mjs";
 import {
   begin,
   advance,
@@ -17,6 +18,7 @@ export function tick(
   now = Date.now(),
   random = () => randomInt(1e9) / 1e9,
 ) {
+  platform.tick(db, now);
   sweep(db, now, random);
   for (const p of Object.values(db.players)) {
     if (p.active && p.active.end + 2500 < now) {
@@ -90,19 +92,23 @@ export function handle(
         p.cash === 0 &&
           !(p.refill > now) &&
           !p.active &&
-          !db.rooms.some(
-            (r) =>
-              !r.closed &&
-              (r.bets[id] || (r.players.includes(id) && r.kind === "PVP")),
-          ),
+          !platform.holds({ db, id, p }).length,
       );
       record(p, "Emergency refill", economy.refill, now);
       p.refill = now + economy.refillDelay;
-    } else rooms(db, id, p, req, now, randomUUID);
+    } else if (!platform.dispatch({ db, id, p, req, now }))
+      rooms(db, id, p, req, now, randomUUID);
   }
 
   return {
     version: pkg.version,
+    platform: platform.read({ db, id, p, req, now }),
+    holds: [
+      ...platform.holds({ db, id, p }),
+      ...(p.active?.stake
+        ? [{ name: p.active.name, stake: p.active.stake, end: p.active.end }]
+        : []),
+    ],
     now,
     catalog: currentCatalog(),
     boards: boards(db, p),
