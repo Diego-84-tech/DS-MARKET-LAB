@@ -13,7 +13,10 @@ import views from "./generated/_views.mjs";
 import { leaderboard, challenge } from "./boards.mjs";
 import { outcome } from "./results.mjs";
 import { clubs, tables } from "./directory.mjs";
-import { art, paths, shortcuts } from "./assets.mjs";
+import { lobby, pvp, pvn, previews } from "./platform/lobby.mjs";
+let roomTab = "explore",
+  roomFilter = "all";
+import { art, paths } from "./assets.mjs";
 const $ = (s) => document.querySelector(s),
   modal = $("dialog"),
   phone = matchMedia("(max-width:760px)");
@@ -70,8 +73,17 @@ function popup(title, content) {
 }
 function nav() {
   const items = phone.matches
-    ? ["Home", "Markets", "PVP", "Casino", "More"]
-    : ["Home", "Markets", "PVP", "Community", "Casino", "Clubs", "Wallet"];
+    ? ["Home", "PVP", "PVN", "Markets", "More"]
+    : [
+        "Home",
+        "PVP",
+        "PVN",
+        "Markets",
+        "Community",
+        "Casino",
+        "Clubs",
+        "Wallet",
+      ];
   $("nav").innerHTML = items
     .map((k) =>
       button(
@@ -149,19 +161,7 @@ function render() {
   let extra = button("create", "＋ Create PVP"),
     body = "";
   if (page === "Home") {
-    const featured = Object.entries(s.catalog).find(([, g]) => g.hero);
-    const hero = featured?.[1].hero;
-    const tiles = [
-      ...shortcuts,
-      ...Object.entries(s.catalog)
-        .filter(([, g]) => g.shortcut)
-        .map(([target, g]) => ({ ...g.shortcut, target })),
-    ].sort((a, b) => a.order - b.order);
-    body =
-      (hero
-        ? `<section class="hero"><img src="${hero.image}" alt=""><span class="tag">${featured[1].type}</span><h2>${hero.lines.join("<br>")}</h2><div class="muted">${hero.caption}</div>${button(featured[0], hero.action, "primary")}</section>`
-        : "") +
-      `<h2>Jump in</h2><div class="tiles">${tiles.map(({ image, target, title }) => button(target, `<img src="${image}" alt="">${title}`, "tile")).join("")}</div><h2>Open rooms</h2>${markets()}`;
+    body = lobby(ui());
   } else if (page === "Markets") {
     body =
       '<div id="indices">' +
@@ -172,17 +172,11 @@ function render() {
       markets() +
       "</div>";
   } else if (page === "PVP") {
-    body =
-      "<p>" +
-      warning +
-      "</p><h2>Competitions</h2>" +
-      list(
-        roomRows((r) => r.kind === "PVP") ||
-          row(
-            "No matches yet",
-            "Create a public challenge or invite a friend.",
-          ),
-      );
+    extra = button("create", "＋ Create", "primary");
+    body = pvp(ui(), roomTab, roomFilter);
+  } else if (page === "PVN") {
+    extra = icon("PVN");
+    body = pvn(ui());
   } else if (page === "Community") {
     extra = "";
     body =
@@ -243,9 +237,15 @@ function render() {
           .join(""),
       );
   }
+  const rail = $(".tileset")?.scrollLeft ?? 0;
+  $("main").classList.toggle("rooms", ["Home", "PVP", "PVN"].includes(page));
   $("main").innerHTML =
     '<div class="heading"><h1>' +
-    (page === "Home" ? "Lobby" : page) +
+    (page === "Home"
+      ? "Lobby"
+      : ["PVP", "PVN"].includes(page)
+        ? page + " rooms"
+        : page) +
     "</h1>" +
     extra +
     "</div>" +
@@ -253,6 +253,7 @@ function render() {
     "<footer>WagerRoom v" +
     s.version +
     " · Development · Virtual money only</footer>";
+  if ($(".tileset")) $(".tileset").scrollLeft = rail;
   tick();
 }
 function registration() {
@@ -400,7 +401,14 @@ async function send(act, data = {}) {
           ? s.rooms.find((r) => r.mySeat === 0 && !r.closed)
           : s.rooms.find((r) => r.id === data.room);
       if (r) {
-        if (r.kind === "PVP") page = "PVP";
+        if (r.kind === "PVP") {
+          page = "PVP";
+          if (act === "create" || act === "join" || r.closed)
+            roomTab =
+              r.private && !r.closed && r.names.length === 1
+                ? "invites"
+                : "mine";
+        }
         render();
         room(r.id);
       }
@@ -439,6 +447,29 @@ function go(k) {
     modal.close();
   resume = null;
   const [intent, id, key] = k.split("/");
+  if (intent === "tab") {
+    roomTab = id;
+    render();
+    return;
+  }
+  if (k === "PVP") {
+    roomTab = "explore";
+    roomFilter = "all";
+  }
+  if (intent === "preview") {
+    const [name, detail, , , img] = previews[id];
+    return popup(
+      name,
+      '<p>Design preview only. Sample balances and wagers are for illustration.</p><img class="game-preview" src="images/' +
+        img +
+        '.png" alt="' +
+        name +
+        " · " +
+        detail +
+        '">' +
+        button("close", "Back to PVN"),
+    );
+  }
   if (intent === "refresh") return send("refresh", { room: id });
   if (intent === "predict") return ticketForm(ui(), id, key);
   if (intent === "chart") {
@@ -473,7 +504,7 @@ function go(k) {
   if (k === "More")
     return popup(
       "More",
-      ["Community", "Clubs", "Wallet", "Profile"]
+      ["Community", "Casino", "Clubs", "Wallet", "Profile"]
         .map((n) => button(n))
         .join(""),
     );
@@ -522,6 +553,11 @@ document.onclick = (e) => {
   if (btn) go(btn.dataset.go);
 };
 document.onchange = ({ target }) => {
+  if (target.id === "room-filter") {
+    roomFilter = target.value;
+    render();
+    return;
+  }
   if (target.dataset.import) return inspectFile(target);
   if (target.name === "tracker") {
     const custom = !!target.value;
@@ -557,6 +593,7 @@ setInterval(tick, 250);
 setInterval(async () => {
   if (!s || busy || modal.open || s.active || document.hidden || $("main form"))
     return;
+  if (document.activeElement?.id === "room-filter") return;
   if (page !== "Markets" && Date.now() - lastUpdate < 7500) return;
   if (
     page === "Markets" &&

@@ -1,3 +1,9 @@
+## WagerRoom 0.4.0 — 2026-12-21
+
+- Replace the lobby hero with PVP and PVN entrances, catalog shortcuts and public room activity. Keep Casino in Jump in and the mobile More menu.
+- Add PVP filters, live scores, My matches and private invitation views. PVN displays four labeled concept previews without wagering or gameplay.
+- Verified 26 automated tests, browser layouts at 320, 390, 768 and 1366 pixels, separate player and spectator settlement, private invites and long names. No physical device tests.
+
 ## WagerRoom 0.3.0 — 2026-12-21
 
 - Add platform module registration, two simulated indices with line and candle views, timed settlement and wallet holds.

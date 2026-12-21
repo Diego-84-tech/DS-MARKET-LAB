@@ -49,6 +49,7 @@ createServer(async (req, res) => {
         ".html": "text/html",
         ".css": "text/css",
         ".mjs": "text/javascript",
+        ".png": "image/png",
         ".jpg": "image/jpeg",
         ".svg": "image/svg+xml",
         ".webmanifest": "application/manifest+json",

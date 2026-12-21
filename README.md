@@ -1,4 +1,4 @@
-> **Development branch · [WagerRoom 0.3.0](wagerroom/README.md)** — See the WagerRoom guide for current commands. The documentation below describes the preserved Market Lab project on main.
+> **Development branch · [WagerRoom 0.4.0](wagerroom/README.md)** — See the WagerRoom guide for current commands. The documentation below describes the preserved Market Lab project on main.
 
 # DS Market Lab — 0.9.0 cloud paper experiment
 

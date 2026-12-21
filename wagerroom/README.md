@@ -1,8 +1,10 @@
-# WagerRoom 0.3.0
+# WagerRoom 0.4.0
 
 [Platform module guide](PLATFORM.md) · [Game module guide](MODULES.md) · [Development roadmap](ROADMAP.md)
 
-Markets now offers simulated indices, line and candle charts and private JSON inspection. PVP supports series, times and scores. Community accepts polls and the Wallet lists pending stakes.
+The lobby opens PVP and PVN rooms. Explore lists active public matches. My matches includes backed and entered rooms in the recent feed. Invites shows outstanding private rooms visible to this browser. PVN offers four design previews only.
+
+Markets offers simulated indices, line and candle charts and private JSON inspection. PVP supports series, times and scores. Community accepts polls and the Wallet lists pending stakes.
 
 Open Pop Quiz for Speed Math practice and the optional Top 10. Challenges compare against a visible score and never charge a stake. Practice scores are unverified. Guest profiles remain browser-specific. Quick Draw and other future games are not installed. The 0.1.0 notes below are historical. · development
 

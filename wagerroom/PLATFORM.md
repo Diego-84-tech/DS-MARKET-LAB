@@ -1,9 +1,10 @@
-# WagerRoom 0.3.0 · Development
+# WagerRoom 0.4.0 · Development
 
 The shell coordinates guest sessions, navigation and wallet access. Platform features and game rules have separate registration paths. No new game ships in this release.
 
 | Change | Where to work | Verification |
 | --- | --- | --- |
+| Change the lobby | public/platform/lobby.mjs and lobby.css handle room views. Game shortcuts come from the catalog and public/assets.mjs. Preview images do not create playable entries. | Check private rooms stay out of Explore, filter status, invite entry and keyboard access. |
 | Add a non-game feature | Register a module in platform/index.mjs. Give it a unique id, actions and a read function. Optional tick processes due work. Optional holds exposes outstanding stakes. | Run npm test. Add a test for a duplicate submission, reload and late settlement. |
 | Change an index | Edit indices in platform/markets.mjs. Register a deterministic quote provider in platform/feed.mjs. Keep previous provider versions available for open positions. | Check two clients agree at a tick and closing after downtime pays once. |
 | Change a visualization | public/platform/charts.mjs and markets.mjs render the same history. Only the server settles. | Check five-second line and thirty-second OHLC boundaries. |
