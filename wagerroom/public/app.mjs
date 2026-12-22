@@ -388,9 +388,31 @@ function showActive() {
   tick();
 }
 let resume;
+let pendingNavigation;
+function releaseNavigation() {
+  busy = false;
+  const next = pendingNavigation;
+  pendingNavigation = undefined;
+  if (next) go(next);
+}
 async function send(act, data = {}) {
   if (busy) return;
   busy = true;
+  const pending = act.startsWith("flip")
+    ? [
+        ...document.querySelectorAll(
+          ".betbox button:not([data-go=PVN]),[data-go=table]",
+        ),
+      ]
+    : [];
+  for (const el of pending) el.disabled = true;
+  if (pending.length) {
+    const message = document.createElement("div");
+    message.setAttribute("role", "status");
+    message.className = "deal-pending";
+    message.textContent = act === "flipDeal" ? "Dealing…" : "Settling hand…";
+    $("main").prepend(message);
+  }
   try {
     const phone = act === "editProfile" ? $("#local-phone")?.value : null;
     await request(["lookup", "refresh"].includes(act) ? "state" : act, data);
@@ -488,10 +510,31 @@ async function send(act, data = {}) {
     err(e.message);
     if (!s) $("main").innerHTML = button("retry", "Retry connection");
   } finally {
-    busy = false;
+    for (const el of pending) el.disabled = false;
+    $(".deal-pending")?.remove();
+    releaseNavigation();
   }
 }
 function go(k) {
+  if (
+    busy &&
+    s &&
+    [
+      "Home",
+      "PVP",
+      "PVN",
+      "Markets",
+      "Wallet",
+      "Profile",
+      "Casino",
+      "Clubs",
+      "Community",
+      "More",
+    ].includes(k)
+  ) {
+    pendingNavigation = k;
+    return;
+  }
   if (k === "retry") return send("state");
   if (!s || busy) return;
   if (s.active)
@@ -737,7 +780,7 @@ setInterval(async () => {
   } catch {
     err("Connection lost. Retrying…");
   } finally {
-    busy = false;
+    releaseNavigation();
   }
 }, 1250);
 await send("state");

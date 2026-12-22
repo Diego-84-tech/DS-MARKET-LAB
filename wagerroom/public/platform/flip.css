@@ -264,3 +264,18 @@
     overflow-wrap: anywhere;
   }
 }
+
+.deal-pending {
+  position: fixed;
+  top: calc(var(--top) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  border: 1px solid #277953;
+  background: #05281e;
+  color: #93fbc2;
+  padding: 10px 18px;
+  border-radius: 24px;
+  font-weight: 700;
+  pointer-events: none;
+}
