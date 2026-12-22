@@ -80,6 +80,10 @@ function complete(p, q, outcome, now) {
     Number.isInteger(outcome?.winner) && typeof outcome.detail === "string",
     "Invalid game result",
   );
+  if (q.game === "math" && Number.isFinite(outcome.score)) {
+    const skills = (p.skills ??= {});
+    skills.bestMath = Math.max(skills.bestMath ?? 0, outcome.score);
+  }
   const result = q.practice
     ? { ...outcome, practice: true, paid: 0, stake: 0 }
     : pay(p, q, outcome, now);

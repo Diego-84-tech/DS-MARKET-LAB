@@ -1,6 +1,8 @@
-# WagerRoom 0.4.0
+# WagerRoom 0.5.0
 
 [Platform module guide](PLATFORM.md) · [Game module guide](MODULES.md) · [Development roadmap](ROADMAP.md)
+
+Open the top-right portrait to edit your name and bio, customize an avatar, and look up a player. The optional phone number stays in this browser. The public card shows aggregate statistics, including private match totals without private room details. Player ID is a lookup key only and cannot recover a guest session.
 
 The lobby opens PVP and PVN rooms. Explore lists active public matches. My matches includes backed and entered rooms in the recent feed. Invites shows outstanding private rooms visible to this browser. PVN offers four design previews only.
 

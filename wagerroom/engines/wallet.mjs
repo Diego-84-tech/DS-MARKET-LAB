@@ -35,6 +35,16 @@ export function pay(p, bet, result, now) {
   const paid = tie ? bet.stake : state.events[0].net;
   const status = tie ? "Tie" : won ? "Won" : "Lost";
   record(p, bet.name + " · " + status, paid, now, result.detail);
+  p.history[0].net = paid - bet.stake;
+  p.history[0].activity =
+    bet.activity ??
+    (bet.source
+      ? "Markets"
+      : bet.game
+        ? bet.name
+        : bet.kind === "PVP"
+          ? "PVP"
+          : "Spectator");
   p.profit += paid - bet.stake;
   return { ...result, status, paid, stake: bet.stake };
 }

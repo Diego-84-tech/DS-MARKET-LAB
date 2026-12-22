@@ -28,5 +28,10 @@ export function close(db, r, winner, detail, now, abandoned = false) {
     });
   }
   for (const [id, bet] of Object.entries(r.bets))
-    pay(db.players[id], bet, r.closed, now);
+    pay(
+      db.players[id],
+      { ...bet, activity: r.kind === "Community" ? "Community" : "Spectator" },
+      r.closed,
+      now,
+    );
 }

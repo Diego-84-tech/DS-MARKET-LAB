@@ -132,7 +132,18 @@ export function visible(db, id, p, invite, now) {
       kind: r.kind,
       private: r.private,
       name: r.name,
-      names: r.names,
+      names:
+        r.kind === "PVP"
+          ? r.players.map((key) => db.players[key].name)
+          : r.names,
+      codes:
+        r.kind === "PVP"
+          ? r.players.map((key) => db.players[key].publicId)
+          : undefined,
+      faces:
+        r.kind === "PVP"
+          ? r.players.map((key) => db.players[key].face)
+          : undefined,
       stake: r.stake,
       end: r.end,
       lock: r.lock,

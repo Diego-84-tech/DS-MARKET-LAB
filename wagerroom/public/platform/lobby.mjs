@@ -1,3 +1,4 @@
+import { portrait } from "./portrait.mjs";
 const art = (
   n,
 ) => `<svg aria-hidden="true" class="art" viewBox="0 0 220 210"><defs>${[
@@ -60,7 +61,10 @@ function group(content, fallback) {
 }
 function roomCard(r, { timer, button, money }) {
   const waiting = r.names.length === 1;
-  const title = waiting ? r.names[0] + " • " + r.name : r.names.join(" vs ");
+  const names = r.names.map((n, i) =>
+    button("player/" + (r.codes?.[i] ?? n), n, "player-link"),
+  );
+  const title = waiting ? names[0] + " • " + r.name : names.join(" vs ");
   const status = r.closed
     ? r.closed.detail
     : (waiting ? "" : r.name + " · ") +
@@ -74,7 +78,14 @@ function roomCard(r, { timer, button, money }) {
       "room/" + r.id,
       r.closed ? "Result" : r.mySeat >= 0 ? "Open" : waiting ? "Join" : "Watch",
     ),
-    badge(r.names[0][0], waiting ? "#70afff" : "#ffc06b"),
+    button(
+      "player/" + (r.codes?.[0] ?? r.names[0]),
+      portrait(r.faces?.[0]) +
+        '<span class="sr-name">View ' +
+        r.names[0] +
+        "</span>",
+      "player-link",
+    ),
   );
 }
 export function selectRooms(rooms, tab = "explore", filter = "all") {
@@ -144,8 +155,11 @@ function feature(r, { button, timer }) {
   const line = series ? r.tracker.score.join(" – ") : "VS";
   const side = (i) =>
     "<div>" +
-    badge(r.names[i][0], i ? "#ffc06b" : "#55edbe") +
-    r.names[i] +
+    button(
+      "player/" + (r.codes?.[i] ?? r.names[i]),
+      portrait(r.faces?.[i]) + r.names[i],
+      "player-link",
+    ) +
     "</div>";
   return (
     '<div class="feature"><div class="caption">● LIVE · ' +

@@ -63,6 +63,7 @@ export function handle(
       check(
         !p.registered &&
           typeof req.name === "string" &&
+          req.name.toLowerCase() !== "guest" &&
           /^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(req.name),
         "Use 3–20 letters, numbers or underscores, starting with a letter",
       );

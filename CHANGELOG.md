@@ -1,3 +1,10 @@
+## WagerRoom 0.5.0 — 2026-12-22
+
+- Add editable player cards and a permanent public ID per guest profile. Search by username or ID and inspect competitors from PVP rooms. Phone numbers stay in local browser storage.
+- Add server-calculated activity totals, PVP records, completion, missing reports, conflicts and spectator outcomes. Legacy history can lack activity labels or net breakdowns. Personal wagers remain in Wallet.
+- Add a layered 2D avatar studio with free starter features, virtual purchases and reusable inventory. Guest access still depends on the existing browser cookie.
+- Verified 29 automated tests, separate competitor and spectator sessions, and Chromium/WebKit layouts at 320, 390, 768 and 1366 pixels. Physical devices remain untested.
+
 ## WagerRoom 0.4.0 — 2026-12-21
 
 - Replace the lobby hero with PVP and PVN entrances, catalog shortcuts and public room activity. Keep Casino in Jump in and the mobile More menu.

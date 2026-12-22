@@ -1,3 +1,17 @@
+import { portrait } from "./platform/portrait.mjs";
+import {
+  personal,
+  card,
+  editForm,
+  studio,
+  startFace,
+} from "./platform/profile.mjs";
+let draft,
+  part = "Head",
+  backRoom;
+function showStudio() {
+  popup("Avatar Studio", studio(ui(), draft, part).html);
+}
 import { overview, ticketForm, activity } from "./platform/markets.mjs";
 import {
   picker,
@@ -126,7 +140,13 @@ const roomRows = (filter) =>
     .filter(filter)
     .map((r) =>
       row(
-        r.kind === "PVP" ? r.names.join(" vs ") : r.name,
+        r.kind === "PVP"
+          ? r.names
+              .map((name, i) =>
+                button("player/" + r.codes[i], name, "player-link"),
+              )
+              .join(" vs ")
+          : r.name,
         (r.kind === "PVP" ? r.name + " · " : "") +
           (r.closed
             ? r.closed.detail
@@ -156,7 +176,7 @@ function markets() {
 function render() {
   const p = s.player;
   $(".cash").textContent = money(p.cash);
-  $(".avatar").textContent = p.name[0].toUpperCase();
+  $(".avatar").innerHTML = portrait(s.platform.profiles.own.face);
   nav();
   let extra = button("create", "＋ Create PVP"),
     body = "";
@@ -206,7 +226,7 @@ function render() {
     body = `<div class="box stack"><div class="line"><div>Available<div class="num good">${money(p.cash)}</div></div><div>Betting P&amp;L<div class="num">${money(p.profit)}</div></div></div><p>Virtual dollars only. Rewards are excluded from betting profit.</p>${p.daily > now() ? "Daily reward in " + timer(p.daily) : button("daily", "Claim daily " + money(s.economy.daily), "primary")}${!p.cash && !s.holds.length && !(p.refill > now()) ? button("refill", "Emergency " + money(s.economy.refill) + " refill") : ""}</div>${activity(ui())}<h2>Activity</h2>${list(p.history.map((h) => row(h.label, new Date(h.now).toLocaleString() + " · Balance " + money(h.balance) + (h.detail ? "<br>" + h.detail : ""), '<strong class="' + (h.amount > 0 ? "good" : "") + '">' + money(h.amount) + "</strong>")).join(""))}`;
   } else if (page === "Profile") {
     extra = button("Wallet");
-    body = `<div class="box stack"><h3>${p.name}</h3><p>Development profile linked to this browser for 30 days. Clearing cookies loses access. Virtual funds have no cash value.</p>${p.registered ? "PVP forfeitures · " + p.misses : registration()}</div>`;
+    body = personal(ui());
   } else if (page === "Clubs") {
     extra = "";
     body =
@@ -258,8 +278,8 @@ function render() {
 }
 function registration() {
   return (
-    '<form data-act="register"><label>Player name<input name="name" maxlength="20" minlength="3" required placeholder="Choose a player name" autocomplete="off"></label>' +
-    action("Register on this browser") +
+    '<p>Choose your public username. Your avatar, record and virtual totals are visible to other players.</p><form data-act="register"><label>Player name<input name="name" maxlength="20" minlength="3" required placeholder="Choose a player name" autocomplete="off"></label>' +
+    action("Save name & continue") +
     "</form>"
   );
 }
@@ -295,7 +315,9 @@ function room(id) {
   if (pvp)
     body +=
       "<h3>" +
-      r.names.join(" vs ") +
+      r.names
+        .map((name, i) => button("player/" + r.codes[i], name, "player-link"))
+        .join(" vs ") +
       " · " +
       money(r.stake) +
       " each</h3><p>" +
@@ -304,7 +326,8 @@ function room(id) {
   body += scoreboard(r);
   if (!r.closed) {
     const ref = '<input type="hidden" name="room" value="' + r.id + '">';
-    if (r.mySeat < 0 && !s.player.registered) body += registration();
+    if (r.mySeat < 0 && !s.player.registered)
+      body += button("setup/" + id, "Set up my profile", "primary");
     else if (pvp && r.names.length === 1)
       body +=
         r.mySeat === 0
@@ -375,7 +398,33 @@ async function send(act, data = {}) {
   if (busy) return;
   busy = true;
   try {
-    await request(act === "refresh" ? "state" : act, data);
+    const phone = act === "editProfile" ? $("#local-phone")?.value : null;
+    await request(["lookup", "refresh"].includes(act) ? "state" : act, data);
+    if (phone != null) {
+      try {
+        const k = s.platform.profiles.own.code + ":phone";
+        if (phone.trim()) localStorage.setItem(k, phone.trim());
+        else localStorage.removeItem(k);
+      } catch {
+        render();
+        return popup(
+          "Profile saved",
+          "<p>This browser could not save your phone number.</p>" +
+            button("close", "Done"),
+        );
+      }
+    }
+    if (act === "lookup") {
+      const profile = s.platform.profiles.found;
+      const back = backRoom ? button("room/" + backRoom, "Back to room") : "";
+      return popup(
+        "Player profile",
+        back +
+          (profile
+            ? card(profile, ui())
+            : "<p>No player found. Try an exact username or player ID.</p>"),
+      );
+    }
     if (s.result) dispose();
     const view = views[s.result?.game];
     if (!view?.delayBalance) render();
@@ -443,10 +492,51 @@ function go(k) {
       ? send("finish", { round: s.active.id })
       : showActive();
   dispose();
-  if (!["post", "practice", "withdraw"].includes(k.split("/")[0]))
+  if (
+    ![
+      "player",
+      "wear",
+      "part",
+      "style",
+      "resetFace",
+      "post",
+      "practice",
+      "withdraw",
+    ].includes(k.split("/")[0])
+  )
     modal.close();
   resume = null;
   const [intent, id, key] = k.split("/");
+  if (intent === "player") {
+    backRoom = $("dialog[open] [data-go^='refresh/']")?.dataset.go.split(
+      "/",
+    )[1];
+    return send("lookup", { lookup: id });
+  }
+  if (k === "me")
+    return popup("Public profile", card(s.platform.profiles.own, ui()));
+  if (k === "edit") return popup("Edit profile", editForm(ui()));
+  if (k === "studio") {
+    draft = startFace(ui());
+    part = "Head";
+    return showStudio();
+  }
+  if (intent === "part") {
+    part = id;
+    return showStudio();
+  }
+  if (intent === "style") {
+    draft[part] = Number(id);
+    return showStudio();
+  }
+  if (k === "resetFace") {
+    draft = startFace(ui());
+    return showStudio();
+  }
+  if (k === "wear") {
+    const cost = studio(ui(), draft, part).total;
+    return send("saveAvatar", { cost, face: draft });
+  }
   if (intent === "tab") {
     roomTab = id;
     render();
@@ -508,10 +598,15 @@ function go(k) {
         .map((n) => button(n))
         .join(""),
     );
+
+  if (intent === "setup") {
+    resume = "room/" + id;
+    return popup("My profile", registration());
+  }
   if (k === "create" || k.startsWith("room/")) {
     if (!s.player.registered) resume = k;
     if (k === "create")
-      return resume ? popup("Register for PVP", registration()) : create();
+      return resume ? popup("My profile", registration()) : create();
     return room(k.slice(5));
   }
   if (k.startsWith("share/"))
@@ -578,6 +673,7 @@ document.onsubmit = (e) => {
   }
   if (e.target.dataset.act === "openPosition") data.latest = true;
   if (s.active) data.round = s.active.id;
+  if (e.target.dataset.act === "lookup") backRoom = null;
   send(e.target.dataset.act, data);
 };
 modal.oncancel = (e) => {

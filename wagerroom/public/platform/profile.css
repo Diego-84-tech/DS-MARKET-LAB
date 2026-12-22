@@ -1,0 +1,345 @@
+.portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 38%, #217162, #072223 72%);
+  border: 1px solid #477d73;
+}
+.avatar .portrait {
+  height: 100%;
+}
+.identity,
+.reports section,
+.mirror,
+.wardrobe {
+  border: 1px solid var(--edge);
+  background: #12171c;
+  border-radius: 18px;
+  padding: 24px;
+  min-width: 0;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  background: linear-gradient(120deg, #102220, #11161b 55%);
+}
+.headshot,
+.identity > .portrait {
+  width: clamp(120px, 16vw, 230px);
+  flex: none;
+}
+.headshot {
+  padding: 0;
+  position: relative;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+}
+.headshot span {
+  position: absolute;
+  bottom: 4%;
+  right: 4%;
+  background: var(--green);
+  color: black;
+  border-radius: 50%;
+  padding: 7px;
+  font-size: 21px;
+  width: 40px;
+  height: 40px;
+}
+.person {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.person h2 {
+  margin: 0 0 6px;
+  font-size: clamp(26px, 2.5vw, 38px);
+}
+.person p,
+.reports p,
+.guest-note {
+  margin: 10px 0;
+  font-size: 14px;
+}
+.actions,
+.categories,
+.checkout {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.actions button,
+.categories button {
+  font-size: 14px;
+  padding: 9px 12px;
+}
+.record {
+  border-left: 1px solid var(--edge);
+  padding: 16px 0 16px 24px;
+  min-width: 32%;
+}
+.metrics {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  text-align: center;
+}
+.metrics b {
+  font-size: 26px;
+}
+.profile h3 {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+  margin-bottom: 15px;
+}
+.reports,
+.studio {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.stat,
+.measure .line {
+  font-size: 15px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.stat span,
+.measure span {
+  color: #c1cbd4;
+}
+.scores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+  gap: 13px;
+  font-size: 15px;
+  text-align: right;
+  margin: 18px 0;
+  align-items: center;
+}
+.scores > :nth-child(4n + 1) {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.measure meter {
+  width: 100%;
+  height: 10px;
+  display: block;
+  appearance: none;
+  background: #303940;
+  border: none;
+  border-radius: 8px;
+}
+meter::-webkit-meter-bar {
+  background: #303940;
+  border: none;
+}
+meter::-webkit-meter-optimum-value {
+  background: var(--green);
+}
+meter::-moz-meter-bar {
+  background: var(--green);
+}
+.finder {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.finder input {
+  min-width: 0;
+  padding: 10px;
+  font-size: 16px;
+}
+.finder label {
+  min-width: 0;
+}
+.sr-name {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+dialog:has(.profile),
+dialog:has(.studio) {
+  width: min(970px, 96vw);
+}
+dialog .identity {
+  flex-wrap: wrap;
+}
+.player-link,
+main.rooms button.player-link {
+  padding: 0;
+  min-height: 24px;
+  min-width: 0;
+  border: 0;
+  color: #8fffc3;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.player-link:hover {
+  text-decoration: underline;
+}
+main.rooms .entry .player-link .portrait {
+  width: 42px;
+}
+.versus .player-link .portrait {
+  width: 56px;
+  margin: 0 auto 6px;
+}
+.studio {
+  margin: 0;
+  grid-template-columns: 2fr 3fr;
+}
+.mirror {
+  text-align: center;
+}
+.mirror .portrait {
+  margin: 0 auto 16px;
+  max-width: 320px;
+}
+.categories {
+  margin: 0 0 16px;
+}
+.styles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.styles button {
+  padding: 8px 3px;
+  font-size: 13px;
+}
+.styles .portrait {
+  width: 75px;
+  max-width: 95%;
+  margin: 0 auto 4px;
+}
+.chosen {
+  border-color: var(--green);
+  color: var(--green);
+  background: #0d3226;
+}
+.checkout {
+  margin: 0;
+  position: relative;
+  background: #12171c;
+  padding: 6px;
+  border-radius: 12px;
+}
+.checkout .primary {
+  flex: 1;
+}
+@media (max-width: 1150px) {
+  .identity {
+    flex-wrap: wrap;
+  }
+  .record {
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--edge);
+    width: 100%;
+  }
+}
+@media (max-width: 900px) {
+  .reports {
+    grid-template-columns: 1fr;
+  }
+  .studio {
+    grid-template-columns: 1fr;
+  }
+  .mirror {
+    padding: 10px;
+  }
+  .mirror .portrait {
+    width: 124px;
+    margin: 0 auto 4px;
+  }
+  .wardrobe {
+    padding: 10px;
+  }
+  .categories {
+    gap: 4px;
+    margin-bottom: 9px;
+  }
+  .categories button {
+    padding: 6px 9px;
+    min-height: 34px;
+  }
+
+  .styles .portrait {
+    width: 48px;
+  }
+  .styles button {
+    padding: 5px 1px;
+  }
+}
+@media (max-width: 600px) {
+  .identity {
+    display: block;
+    text-align: center;
+  }
+  .person h2 {
+    margin-top: 10px;
+  }
+  .identity > .portrait {
+    margin: auto;
+  }
+  .record {
+    margin-top: 15px;
+  }
+  .metrics {
+    gap: 5px;
+  }
+  .metrics b {
+    font-size: 22px;
+  }
+  .metrics small {
+    font-size: 12px;
+  }
+  .actions {
+    justify-content: center;
+  }
+  .identity,
+  .reports section {
+    padding: 14px;
+  }
+  .scores {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .scores small,
+  .stat,
+  .measure .line {
+    font-size: 13px;
+  }
+  .reports {
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .profile h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  dialog:has(.studio),
+  dialog:has(.profile) {
+    padding: 11px;
+  }
+  dialog input,
+  dialog textarea {
+    font-size: 16px;
+  }
+  .checkout button {
+    padding: 8px;
+    font-size: 14px;
+  }
+}
