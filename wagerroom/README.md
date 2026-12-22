@@ -1,10 +1,12 @@
-# WagerRoom 0.5.0
+# WagerRoom 0.5.1
 
 [Platform module guide](PLATFORM.md) · [Game module guide](MODULES.md) · [Development roadmap](ROADMAP.md)
 
+Choose **PVN → Play now**. Pick whether your visible card ranks higher or lower than Echo’s card and select your virtual wager. Expand **How are my odds calculated?** to see winning, losing and tying card counts. Split keeps a refunded stake. Double Up previews another hand at twice the stake, subject to affordability and table limits. No extra charge until you confirm.
+
 Open the top-right portrait to edit your name and bio, customize an avatar, and look up a player. The optional phone number stays in this browser. The public card shows aggregate statistics, including private match totals without private room details. Player ID is a lookup key only and cannot recover a guest session.
 
-The lobby opens PVP and PVN rooms. Explore lists active public matches. My matches includes backed and entered rooms in the recent feed. Invites shows outstanding private rooms visible to this browser. PVN offers four design previews only.
+The lobby opens PVP and PVN rooms. Explore lists active public matches. My matches includes backed and entered rooms in the recent feed. Invites shows outstanding private rooms visible to this browser. PVN opens Flip the Card against Echo. Quick Draw and the two sequence games remain previews.
 
 Markets offers simulated indices, line and candle charts and private JSON inspection. PVP supports series, times and scores. Community accepts polls and the Wallet lists pending stakes.
 
@@ -24,7 +26,7 @@ Use Node 24. From the repository root run `npm ci`, `npm --prefix wagerroom test
 
 ## Original replacement guide (0.1.0, superseded by MODULES.md)
 
-- Replace individual files in public/images or update public/assets.mjs for paths and lobby tiles. public/directory.mjs holds the preview tables and clubs. public/style.css contains the theme and layout.
+- Replace individual files in public/images or update public/assets.mjs for paths and lobby tiles. public/directory.mjs holds preview casino tables. platform/limits.mjs defines membership, limits and virtual dues. public/style.css contains the theme and layout.
 - Update settings.mjs for the starting balance, stakes, rewards, room durations and probation. Use cents and milliseconds. Preserve existing wallet balances.
 - Change the run function in engines/registry.mjs for a game. An instant engine takes a random number source and returns winner (option index or -1 for tie), detail and optional display fields. No player, wager or balance enters a simulation. Delayed games return questions, target and seconds with a grade function. Keep keys stable for in-progress rounds. public/results.mjs handles race animation and flip results.
 - engines/wallet.mjs adapts the original dist/engine.mjs binary settlement. engines/rooms.mjs owns PVP and Community deadlines and forfeitures. engine.mjs coordinates them. A private invitation is a bearer link for the open seat.

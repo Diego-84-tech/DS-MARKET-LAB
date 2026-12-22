@@ -1,3 +1,4 @@
+import flip from "./flip.mjs";
 import profiles from "./profiles.mjs";
 import markets from "./markets.mjs";
 import contests from "./contests.mjs";
@@ -32,4 +33,4 @@ export function platform(modules) {
     },
   };
 }
-export default platform([markets, contests, polls, profiles]);
+export default platform([markets, contests, polls, profiles, flip]);

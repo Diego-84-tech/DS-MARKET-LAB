@@ -1,8 +1,8 @@
 # WagerRoom | Modular development plan
 
-Development priorities • December 21, 2026 • WagerRoom 0.5.0
+Development priorities • December 21, 2026 • WagerRoom 0.5.1
 
-**Current sequence takes precedence over all numbered scenarios below.** Finish the platform before installing more games. See [platform status and extension points](PLATFORM.md). Next cover wallet recovery and storage, trusted source integration, moderation and disputes, room and club controls, then DS Hub sign-in last. All gameplay proposals below are parked, including Quick Draw, darts, dice, color and number sequences, casino tables and drag races. Keep proposed games separate until the core is tested and approved.
+**Current sequence takes precedence over all numbered scenarios below.** Finish the platform before installing more games. See [platform status and extension points](PLATFORM.md). Next cover wallet recovery and storage, trusted source integration, moderation and disputes, room and club controls, then DS Hub sign-in last. Flip the Card is playable. Remaining gameplay proposals below are parked, including Quick Draw, darts, dice, color and number sequences, casino tables and drag races. Keep proposed games separate until the core is tested and approved.
 
 **Framework first.** Prove a new game can be added, paused, resumed and removed without changing the shell. Let people play against visible targets before considering new wagers.
 
@@ -19,7 +19,7 @@ WagerRoom 0.2.0 moved three existing games into a shared module system. A throwa
 | Community | Contribute a secret number or poll to unlock 15 minutes | Reusable results, moderation and inventory |
 | Wallet | $1,000 start, activity, betting P&L, daily reward and emergency refill | Reserved funds are visible. Add auditable transactions, transfers and recovery after retries |
 | Storage | Browser cookie and shared Netlify Blobs snapshot | Cloudflare game saves, per-player records, export receipts, backups and conflict handling |
-| Casino and clubs | Table and club directories | Playable tables, opponents, membership eligibility and benefits |
+| Casino and clubs | Casino directory and 30-day virtual memberships for Flip the Card | Casino games and additional club benefits |
 | Accounts | Browser guest, public player card, avatar inventory and editable username | Preserve guest testing. Add DS Hub identity and explicit guest linking last |
 
 **Scope of the controller.** Instant and timed solo games are supported. More complex shared tables, live feeds and remote competition formats will need dedicated capabilities. No arbitrary player code is loaded.

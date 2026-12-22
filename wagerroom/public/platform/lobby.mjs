@@ -31,7 +31,6 @@ const banner = (n) =>
   `<article class="banner b${n}">${art(n)}<strong>${n ? "PVN" : "PVP"}</strong><div>${n ? "Player vs NPC" : "Player vs player"}</div><button data-go="${n ? "PVN" : "PVP"}">${n ? "Play an NPC" : "Play a person"} &nbsp;→</button></article>`;
 import { shortcuts } from "../assets.mjs";
 export const previews = [
-  ["Flip the Card", "Higher or lower · Echo", "♠", "#ab9aff", "Flip-the-Card"],
   ["Quick Draw", "Reaction duel · Flint", "✦", "#ffc06b", "Quick-Draw"],
   ["Color Sequence", "Memory duel · Prism", "▦", "#59dcba", "Color-Sequence"],
   ["Number Sequence", "Recall duel · Digit", "7", "#70afff", "Number-Sequence"],
@@ -240,14 +239,29 @@ export function pvp(ui, tab, filter) {
       : "")
   );
 }
-export function pvn({ button }) {
+export function pvn({ button, s }) {
+  const state = s.platform?.flip;
+  const h = state?.hand;
+  const tier = state?.tiers[state.member?.id ?? 0];
+  const range = tier
+    ? tier.name +
+      " · $" +
+      (tier.stakes[0] / 100).toLocaleString() +
+      "–$" +
+      (tier.stakes.at(-1) / 100).toLocaleString()
+    : "Public · $1–$20";
   return (
-    '<p>Preview the games and their computer opponents.</p><article class="banner b1 big">' +
+    '<p>Play against computer opponents with virtual stakes.</p><article class="banner b1 big">' +
     art(1) +
-    '<div class="caption">FEATURED NPC</div><strong>Flip the Card</strong><div>Take on Echo · $1–$20</div>' +
-    button("preview/0", "Preview table →") +
+    '<div class="caption">FEATURED NPC</div><strong>Flip the Card</strong><div>Echo · ' +
+    range +
+    "</div>" +
+    button(
+      "table",
+      h && (!h.status || h.status === "Tie") ? "Resume table →" : "Play now →",
+    ) +
     "</article>" +
-    heading("Game previews") +
+    heading("Coming next") +
     group(
       previews
         .map(([name, detail, symbol, color], i) =>

@@ -78,6 +78,7 @@ function summary(db, id, p) {
     complete = true;
   for (const h of p.history) {
     if (h.amount < 0) {
+      if (h.label.startsWith("Club dues · ")) continue;
       if (h.label.startsWith("Avatar · ")) spent -= h.amount;
       else wagered -= h.amount;
     }

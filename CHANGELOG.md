@@ -1,3 +1,10 @@
+## WagerRoom 0.5.1 — 2026-12-22
+
+- Play Flip the Card against Echo in PVN. The server keeps Echo's card hidden until the wager settles. Show a card reveal, exact odds, projected return and net result. Aces are high. Opening twos and aces are redealt for the player only.
+- Return ties immediately. Allow Split or an optional fresh double-stake preview. Reuse Wallet and Profile for receipts and aggregate results.
+- Add a reusable deck and club limits. Public wagers are $1, $5, $10 and $20. Seven optional club memberships use virtual dues for 30 days without auto-renewal. Dues are 10% of entry minimum except Billionaire at 1%. Limits currently apply to Flip the Card.
+- Passed 33 tests including every legal card pairing, duplicate protection, stake validation and tie handling. Verified local Chromium and WebKit at 320, 390, 768 and 1366 pixels and tested a simulated Bronze membership. No physical device tests.
+
 ## WagerRoom 0.5.0 — 2026-12-22
 
 - Add editable player cards and a permanent public ID per guest profile. Search by username or ID and inspect competitors from PVP rooms. Phone numbers stay in local browser storage.

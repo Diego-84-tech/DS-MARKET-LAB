@@ -26,7 +26,8 @@ let indexId = "velocity",
 import views from "./generated/_views.mjs";
 import { leaderboard, challenge } from "./boards.mjs";
 import { outcome } from "./results.mjs";
-import { clubs, tables } from "./directory.mjs";
+import { table, routeFlip, clubsView } from "./platform/flip.mjs";
+import { tables } from "./directory.mjs";
 import { lobby, pvp, pvn, previews } from "./platform/lobby.mjs";
 let roomTab = "explore",
   roomFilter = "all";
@@ -103,7 +104,10 @@ function nav() {
       button(
         k,
         icon(k) + k,
-        k === page || (k === "More" && !items.includes(page))
+        k === page ||
+          (page === "Flip the Card"
+            ? k === "PVN"
+            : k === "More" && !items.includes(page))
           ? "active"
           : k === "Clubs"
             ? "gold"
@@ -229,20 +233,10 @@ function render() {
     body = personal(ui());
   } else if (page === "Clubs") {
     extra = "";
-    body =
-      "<p>Preview · Memberships require both minimum wealth and monthly virtual dues. Enrollment is closed during development.</p><h2>Club directory</h2>" +
-      list(
-        clubs
-          .map(([name, minimum, dues]) =>
-            row(
-              name,
-              money(minimum * 100) + " minimum",
-              money(dues * 100) + "/mo",
-              icon("Clubs"),
-            ),
-          )
-          .join(""),
-      );
+    body = clubsView(ui());
+  } else if (page === "Flip the Card") {
+    extra = button("PVN", "Leave");
+    body = table(ui());
   } else if (page === "Casino") {
     extra = "";
     body =
@@ -425,6 +419,11 @@ async function send(act, data = {}) {
             : "<p>No player found. Try an exact username or player ID.</p>"),
       );
     }
+    if (act === "flipDeal" || act === "flipWager") {
+      page = "Flip the Card";
+      window.scrollTo(0, 0);
+    }
+    if (act === "flipSplit") page = "PVN";
     if (s.result) dispose();
     const view = views[s.result?.game];
     if (!view?.delayBalance) render();
@@ -478,6 +477,14 @@ async function send(act, data = {}) {
       );
     } else modal.close();
   } catch (e) {
+    if (act.startsWith("flip") && s) {
+      try {
+        await request();
+        if (s.platform.flip.hand) page = "Flip the Card";
+        else page = "PVN";
+        render();
+      } catch {}
+    }
     err(e.message);
     if (!s) $("main").innerHTML = button("retry", "Retry connection");
   } finally {
@@ -507,6 +514,25 @@ function go(k) {
     modal.close();
   resume = null;
   const [intent, id, key] = k.split("/");
+  if (
+    [
+      "table",
+      "choose",
+      "amount",
+      "tier",
+      "club",
+      "joinTier",
+      "again",
+      "split",
+      "double",
+      "betFlip",
+    ].includes(intent)
+  )
+    return routeFlip(k, ui(), send, () => {
+      page = "Flip the Card";
+      render();
+      window.scrollTo(0, 0);
+    });
   if (intent === "player") {
     backRoom = $("dialog[open] [data-go^='refresh/']")?.dataset.go.split(
       "/",
@@ -689,6 +715,7 @@ setInterval(tick, 250);
 setInterval(async () => {
   if (!s || busy || modal.open || s.active || document.hidden || $("main form"))
     return;
+  if (page === "Flip the Card") return;
   if (document.activeElement?.id === "room-filter") return;
   if (page !== "Markets" && Date.now() - lastUpdate < 7500) return;
   if (
