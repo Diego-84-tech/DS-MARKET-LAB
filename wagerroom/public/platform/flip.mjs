@@ -59,7 +59,7 @@ export function table({ s, button, money }) {
       const q = quote(h.player.rank, key, amount);
       return button(
         "choose/" + key,
-        `<b>${title}</b><span>${pct(q.wins, 48)} · ${q.mult.toFixed(2)}×</span>`,
+        `<b>${title}</b><span>${pct(q.wins, 48)}</span>`,
         key === side ? "chosen" : "",
       );
     })
@@ -71,8 +71,8 @@ export function table({ s, button, money }) {
  <p>Your card must be ${pick} than Echo’s. Of the 51 remaining cards, ${odds.wins} win, ${odds.losses} lose and 3 tie.</p>
  <div class="odds-band" aria-hidden="true"><i style="flex:${odds.wins}"></i><i style="flex:${odds.losses}"></i><i style="flex:3"></i></div>
  <div class="prob"><span>Win ${pct(odds.wins, 51)}</span><span>Lose ${pct(odds.losses, 51)}</span><span>Tie ${pct(3, 51)}</span></div>
- <p>Ties return your stake. Among the other 48 cards, your chance is ${odds.wins} ÷ 48 = ${pct(odds.wins, 48)}. The multiplier is 48 ÷ ${odds.wins} ≈ ${odds.mult.toFixed(2)}×.</p>
- <p>${money(amount)} × 48 ÷ ${odds.wins} = ${money(odds.paid)} including your stake. We round only the final return to cents.</p>
+ <p>Ties return your stake. Among the other 48 cards, your chance is ${odds.wins} ÷ 48 = ${pct(odds.wins, 48)}.</p>
+ <p>Every win pays the same as your wager. You get ${money(amount)} back plus ${money(amount)} in winnings, for ${money(odds.paid)} total. A loss costs ${money(amount)}.</p>
  <small>We redeal your twos and aces automatically. Echo can draw either. Suits never break a tie.</small></details>`;
   let controls;
   if (result) {
@@ -81,7 +81,7 @@ export function table({ s, button, money }) {
     controls = `<div role="status" class="outcome${animate ? " delayed" : ""}"><h2 class="${net < 0 ? "negative" : "good"}">${tie ? "Tie · stake returned" : (net > 0 ? "You won " : "You lost ") + money(Math.abs(net))}</h2><p>You chose ${pick} · ${label(h.player)} vs ${label(h.echo)}</p><p>Wager ${money(amount)} · Returned ${money(h.paid)}</p></div>`;
     if (tie)
       controls +=
-        '<p>Split keeps your refund. Double Up lets you see a fresh hand before committing twice the stake.</p><div class="flip-row">' +
+        '<p>Split keeps your refund and deals a new hand. Double Up lets you see a fresh hand before committing twice the stake.</p><div class="flip-row">' +
         button("split", "Split") +
         (h.canDouble
           ? button("double", "Double Up · " + chip(amount * 2), "primary")
@@ -90,7 +90,7 @@ export function table({ s, button, money }) {
         (h.canDouble
           ? ""
           : "<small>Doubling exceeds your balance or table limit.</small>");
-    else controls += button("again", "Play again", "primary full");
+    else controls += '<p class="next-hand">Next hand coming up…</p>';
   } else {
     const blocked =
       amount > s.player.cash || (h.doubled && h.tier && member?.id !== h.tier);
@@ -106,7 +106,6 @@ export function table({ s, button, money }) {
     '<section class="betbox">' +
     controls +
     explanation +
-    button("PVN", "Leave table", "full") +
     "</section></div>"
   );
 }
@@ -133,7 +132,7 @@ export function routeFlip(k, ui, send, enter) {
     if (h && (!h.status || h.status === "Tie")) return enter();
     return send("flipDeal", { tier: tierId });
   }
-  if (cmd === "again") {
+  if (cmd === "nextFlip") {
     tierId = member?.id === h.tier ? h.tier : 0;
     return send("flipDeal", { tier: tierId });
   }

@@ -31,13 +31,14 @@ test("52 unique cards, 44 legal openers and all 51 remaining opponents match the
     for (const side of ["higher", "lower"]) {
       const q = quote(rank, side, 2000);
       assert.equal(q.wins, side === "higher" ? wins : 48 - wins);
-      assert.ok(Math.abs((q.mult * q.wins + ties) / 51 - 1) < 1e-10);
+      assert.equal(q.mult, 2);
+      assert.equal(q.paid, 4000);
     }
   }
   assert.equal(pairs.size, 2244);
-  assert.equal(quote(7, "lower", 2000).paid, 3429);
-  assert.equal(quote(7, "higher", 2000).paid, 4800);
-  assert.equal(quote(3, "higher", 100).paid, 1200);
+  assert.equal(quote(7, "lower", 2000).paid, 4000);
+  assert.equal(quote(7, "higher", 2000).paid, 4000);
+  assert.equal(quote(3, "higher", 100).paid, 200);
 });
 function run() {
   const db = empty();
@@ -60,7 +61,7 @@ function run() {
   }
   return { play, force, db };
 }
-test("deals are private, survive refresh, reject tampering and pay rounded cents exactly once", () => {
+test("deals are private, survive refresh, reject tampering and pay even money exactly once", () => {
   const { play, force } = run();
   play("flipDeal", { tier: 0 });
   const hand = force(7, 14);
@@ -68,7 +69,7 @@ test("deals are private, survive refresh, reject tampering and pay rounded cents
   assert.equal(play().platform.flip.hand.id, hand);
   assert.equal(play().player.cash, 100000);
   assert.throws(() => play("flipDeal", { tier: 0 }));
-  const bet = { hand, side: "lower", stake: 2000, payout: 3429, tier: 0 };
+  const bet = { hand, side: "lower", stake: 2000, payout: 4000, tier: 0 };
   for (const patch of [
     { stake: 2500 },
     { hand: "fake" },
@@ -79,11 +80,11 @@ test("deals are private, survive refresh, reject tampering and pay rounded cents
     assert.throws(() => play("flipWager", { ...bet, ...patch }));
   }
   const out = play("flipWager", bet);
-  assert.equal(out.player.cash, 101429);
+  assert.equal(out.player.cash, 102000);
   assert.equal(out.platform.flip.hand.echo.rank, 14);
   assert.equal(out.platform.profiles.own.groups["Flip the Card"].wins, 1);
   assert.throws(() => play("flipWager", bet));
-  assert.equal(play().player.cash, 101429);
+  assert.equal(play().player.cash, 102000);
   play("flipDeal", { tier: 0 });
   const next = force(13, 14);
   assert.throws(() => play("flipWager", bet));
@@ -93,15 +94,15 @@ test("deals are private, survive refresh, reject tampering and pay rounded cents
       tier: 0,
       side: "higher",
       stake: 100,
-      payout: 109,
+      payout: 200,
     }).player.cash,
-    101329,
+    101900,
   );
 });
 test("tie returns immediately. Double up previews fresh odds, can be cancelled or played, and cannot go above public limits", () => {
-  const { play, force } = run();
+  const { play, force, db } = run();
   const tie = (stake) => {
-    play("flipDeal", { tier: 0 });
+    if (!db.players.guest?.flip) play("flipDeal", { tier: 0 });
     return play("flipWager", {
       hand: force(8, 8),
       side: "lower",
@@ -171,4 +172,26 @@ test("virtual club eligibility, expiry, affordability and explicit dues are enfo
       tier: 0,
     }),
   );
+});
+
+test("every permitted stake wins its own amount, even with only the stake left", () => {
+  for (const tier of tiers)
+    for (const stake of tier.stakes) {
+      const { play, force, db } = run();
+      play();
+      const p = db.players.guest;
+      if (tier.id) p.membership = { id: tier.id, until: 10000 };
+      p.cash = stake;
+      play("flipDeal", { tier: tier.id });
+      const out = play("flipWager", {
+        tier: tier.id,
+        hand: force(13, 4),
+        stake,
+        side: "higher",
+        payout: stake * 2,
+      });
+      assert.equal(out.player.cash, stake * 2);
+      assert.equal(out.player.profit, stake);
+      assert.equal(play("flipDeal", { tier: tier.id }).player.cash, stake * 2);
+    }
 });

@@ -25,7 +25,7 @@ function deal({ p, req, now }) {
     doubled,
   };
 }
-function split({ p, req }) {
+function split({ p, req, now }) {
   const h = p.flip;
   check(
     h && h.id === req.hand && (h.status === "Tie" || (h.doubled && !h.status)),
@@ -33,6 +33,11 @@ function split({ p, req }) {
   );
   // All ties settle at reveal. Cancelling a double-up cannot credit a second refund.
   p.flip = { number: h.number, status: "Split" };
+  deal({
+    p,
+    req: { tier: membership(p, now)?.id === h.tier ? h.tier : 0 },
+    now,
+  });
 }
 function wager({ p, req, now }) {
   const h = p.flip;

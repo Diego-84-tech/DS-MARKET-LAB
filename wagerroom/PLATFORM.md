@@ -1,10 +1,10 @@
-# WagerRoom 0.5.1 · Development
+# WagerRoom 0.5.2 · Development
 
 The shell coordinates guest sessions, navigation and wallet access. Platform features and game rules have separate registration paths. No new game ships in this release.
 
 | Change | Where to work | Verification |
 | --- | --- | --- |
-| Flip the Card | engines/cards.mjs supplies a 52-card deck. platform/flip.mjs handles pre-dealt hidden hands. public/platform/odds.mjs calculates returns independently on client and server. platform/limits.mjs owns the tier schedule. | Exhaust 44 × 51 deals and test repeat bets, ties, expiry, re-entry and wallet totals. |
+| Flip the Card | engines/cards.mjs supplies a 52-card deck. platform/flip.mjs handles pre-dealt hidden hands. public/platform/odds.mjs calculates card chances and even-money returns independently on client and server. platform/limits.mjs owns the tier schedule. | Exhaust 44 × 51 deals and test repeat bets, ties, expiry, re-entry and wallet totals. |
 | Profile and portrait | platform/profiles.mjs builds read-only summaries from wallet and room records. public/platform/parts.mjs contains append-only style keys and virtual prices. portrait.mjs renders the layers. | Verify ownership, stale revisions, unreported matches, aliases and public data limits. |
 | Change the lobby | public/platform/lobby.mjs and lobby.css handle room views. Game shortcuts come from the catalog and public/assets.mjs. Preview images do not create playable entries. | Check private rooms stay out of Explore, filter status, invite entry and keyboard access. |
 | Add a non-game feature | Register a module in platform/index.mjs. Give it a unique id, actions and a read function. Optional tick processes due work. Optional holds exposes outstanding stakes. | Run npm test. Add a test for a duplicate submission, reload and late settlement. |

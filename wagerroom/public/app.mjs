@@ -441,14 +441,21 @@ async function send(act, data = {}) {
             : "<p>No player found. Try an exact username or player ID.</p>"),
       );
     }
-    if (act === "flipDeal" || act === "flipWager") {
+    if (act.startsWith("flip")) {
       page = "Flip the Card";
       window.scrollTo(0, 0);
     }
-    if (act === "flipSplit") page = "PVN";
     if (s.result) dispose();
     const view = views[s.result?.game];
     if (!view?.delayBalance) render();
+    if (act === "flipWager" && s.platform.flip.hand.status !== "Tie") {
+      const hand = s.platform.flip.hand.id;
+      const next = setTimeout(() => {
+        if (page === "Flip the Card" && s.platform.flip.hand?.id === hand)
+          go("nextFlip");
+      }, 2100);
+      cleanup = () => clearTimeout(next);
+    }
     if (s.active) showActive();
     else if (s.result) cleanup = outcome(s.result, view, ui());
     else if (act === "publishScore" || act === "withdrawScore")
@@ -507,6 +514,8 @@ async function send(act, data = {}) {
         render();
       } catch {}
     }
+    if (act.startsWith("flip") && $(".next-hand"))
+      $(".next-hand").innerHTML = button("nextFlip", "Retry deal");
     err(e.message);
     if (!s) $("main").innerHTML = button("retry", "Retry connection");
   } finally {
@@ -565,7 +574,7 @@ function go(k) {
       "tier",
       "club",
       "joinTier",
-      "again",
+      "nextFlip",
       "split",
       "double",
       "betFlip",

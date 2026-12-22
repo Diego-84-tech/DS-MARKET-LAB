@@ -1,8 +1,8 @@
-# WagerRoom 0.5.1
+# WagerRoom 0.5.2
 
 [Platform module guide](PLATFORM.md) · [Game module guide](MODULES.md) · [Development roadmap](ROADMAP.md)
 
-Choose **PVN → Play now**. Pick whether your visible card ranks higher or lower than Echo’s card and select your virtual wager. Expand **How are my odds calculated?** to see winning, losing and tying card counts. Split keeps a refunded stake. Double Up previews another hand at twice the stake, subject to affordability and table limits. No extra charge until you confirm.
+Choose **PVN → Play now**. Pick whether your visible card ranks higher or lower than Echo’s card and select your virtual wager. Expand **How are my odds calculated?** to see winning, losing and tying card counts. Every win returns your stake plus an equal profit. After a win or loss the next hand arrives automatically, with no new wager until you tap Bet. Split keeps a refunded stake and deals a new hand. Double Up previews another hand at twice the stake, subject to affordability and table limits. No extra charge until you confirm.
 
 Open the top-right portrait to edit your name and bio, customize an avatar, and look up a player. The optional phone number stays in this browser. The public card shows aggregate statistics, including private match totals without private room details. Player ID is a lookup key only and cannot recover a guest session.
 

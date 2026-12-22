@@ -1,3 +1,9 @@
+## WagerRoom 0.5.2 — 2026-12-22
+
+- Every winning Flip the Card wager returns the stake plus an equal profit at all tables. The odds show card probabilities. Picking the more likely side now gives players an advantage.
+- Deal a free next hand after the reveal and result. Keep Leave available and require a fresh tap for every wager. Ties pause for Split or eligible Double Up.
+- Passed 34 tests including all supported stakes. Checked automatic deals, balances, profile records and navigation in Chromium and WebKit across 320, 390, 768 and 1366 CSS pixels. No physical device tests.
+
 ## WagerRoom 0.5.1 — 2026-12-22
 
 - Play Flip the Card against Echo in PVN. The server keeps Echo's card hidden until the wager settles. Show a card reveal, exact odds, projected return and net result. Aces are high. Opening twos and aces are redealt for the player only.

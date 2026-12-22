@@ -1,6 +1,6 @@
 # WagerRoom | Modular development plan
 
-Development priorities • December 21, 2026 • WagerRoom 0.5.1
+Development priorities • December 21, 2026 • WagerRoom 0.5.2
 
 **Current sequence takes precedence over all numbered scenarios below.** Finish the platform before installing more games. See [platform status and extension points](PLATFORM.md). Next cover wallet recovery and storage, trusted source integration, moderation and disputes, room and club controls, then DS Hub sign-in last. Flip the Card is playable. Remaining gameplay proposals below are parked, including Quick Draw, darts, dice, color and number sequences, casino tables and drag races. Keep proposed games separate until the core is tested and approved.
 

@@ -14,7 +14,7 @@ export function quote(rank, side, stake) {
     wins,
     losses: 48 - wins,
     ties: 3,
-    mult: 48 / wins,
-    paid: Math.round((stake * 48) / wins),
+    mult: 2,
+    paid: stake * 2,
   };
 }
