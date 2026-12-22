@@ -1,8 +1,8 @@
 # WagerRoom | Modular development plan
 
-Development priorities • December 21, 2026 • WagerRoom 0.5.2
+Development priorities • December 21, 2026 • WagerRoom 0.5.3
 
-**Current sequence takes precedence over all numbered scenarios below.** Finish the platform before installing more games. See [platform status and extension points](PLATFORM.md). Next cover wallet recovery and storage, trusted source integration, moderation and disputes, room and club controls, then DS Hub sign-in last. Flip the Card is playable. Remaining gameplay proposals below are parked, including Quick Draw, darts, dice, color and number sequences, casino tables and drag races. Keep proposed games separate until the core is tested and approved.
+**Current sequence takes precedence over all numbered scenarios below.** Finish the platform before installing more games. See [platform status and extension points](PLATFORM.md). Next cover wallet recovery and storage, trusted source integration, moderation and disputes, room and club controls, then DS Hub sign-in last. Flip the Card and Quick Draw are playable. Remaining gameplay proposals below are parked, including darts, dice, color and number sequences, casino tables and drag races. Keep proposed games separate until the core is tested and approved.
 
 **Framework first.** Prove a new game can be added, paused, resumed and removed without changing the shell. Let people play against visible targets before considering new wagers.
 
@@ -156,7 +156,7 @@ Keep publish permission separate from saving. Group related questions by source,
 | 9. Wider markets and social | External providers, paper portfolios, fictional companies, friends, groups, league events and tournaments | Each enabled feature has verified sources, privacy rules, failure behavior and accessible controls |
 | 10. Launch preparation | Finish game balancing, recovery, monitoring, device testing and DS Hub sign-in last. Validate guest linking and separate production storage | Owner reviews the release candidate and explicitly authorizes a production branch and launch |
 
-**Release check** — Verify all three migrated games. Install a test-only module, pause starts, finish a pending round, then remove the module. Verify optional posting, withdrawals, frozen targets, guest access and zero wallet effects during practice. No Quick Draw, darts, dice or sequence game is part of this build.
+**Release check** — Verify all three migrated games. Install a test-only module, pause starts, finish a pending round, then remove the module. Verify optional posting, withdrawals, frozen targets, guest access and zero wallet effects during practice. Darts, dice and sequence games remain deferred.
 
 ## 09 | Rules for changing things safely
 

@@ -1,4 +1,4 @@
-# WagerRoom 0.5.2
+# WagerRoom 0.5.3
 
 [Platform module guide](PLATFORM.md) · [Game module guide](MODULES.md) · [Development roadmap](ROADMAP.md)
 
@@ -6,11 +6,11 @@ Choose **PVN → Play now**. Pick whether your visible card ranks higher or lowe
 
 Open the top-right portrait to edit your name and bio, customize an avatar, and look up a player. The optional phone number stays in this browser. The public card shows aggregate statistics, including private match totals without private room details. Player ID is a lookup key only and cannot recover a guest session.
 
-The lobby opens PVP and PVN rooms. Explore lists active public matches. My matches includes backed and entered rooms in the recent feed. Invites shows outstanding private rooms visible to this browser. PVN opens Flip the Card against Echo. Quick Draw and the two sequence games remain previews.
+The lobby opens PVP and PVN rooms. Explore lists active public matches. My matches includes backed and entered rooms in the recent feed. Invites shows outstanding private rooms visible to this browser. PVN opens Flip the Card against Echo. Quick Draw offers practice, NPCs, personal and player ghosts, a top-ten record list, random matching and live duels. The two sequence games remain previews.
 
 Markets offers simulated indices, line and candle charts and private JSON inspection. PVP supports series, times and scores. Community accepts polls and the Wallet lists pending stakes.
 
-Open Pop Quiz for Speed Math practice and the optional Top 10. Challenges compare against a visible score and never charge a stake. Practice scores are unverified. Guest profiles remain browser-specific. Quick Draw and other future games are not installed. The 0.1.0 notes below are historical. · development
+Open Pop Quiz for Speed Math practice and the optional Top 10. Challenges compare against a visible score and never charge a stake. Practice scores are unverified. Guest profiles remain browser-specific. Open **Profile → My ghost** to disable sharing, manage a separate virtual reserve or explicitly enable competitive matches. Named players enter passive matching after five valid taps and competitive matching requires ten. Each round draws from the latest 50 attempts. The 0.1.0 notes below are historical. · development
 
 [Open the development site](https://development--wagerroom.netlify.app) · [Netlify project](https://app.netlify.com/projects/wagerroom)
 

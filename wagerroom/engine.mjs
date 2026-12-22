@@ -1,3 +1,4 @@
+import { signal } from "./platform/duels.mjs";
 import platform from "./platform/index.mjs";
 import {
   begin,
@@ -40,6 +41,8 @@ export function handle(
 ) {
   tick(db, now, random);
   let p = db.players[id];
+  if (req.action === "state" && req.signal)
+    return signal(db, p, req.signal, now);
   if (!p) {
     p = db.players[id] = {
       name: "Guest",
@@ -91,6 +94,8 @@ export function handle(
     } else if (action === "refill") {
       check(
         p.cash === 0 &&
+          !p.ghost?.balance &&
+          !p.ghost?.lock &&
           !(p.refill > now) &&
           !p.active &&
           !platform.holds({ db, id, p }).length,

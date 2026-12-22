@@ -1,3 +1,5 @@
+import { stats } from "../engines/opponents.mjs";
+import { ghost } from "../engines/ghosts.mjs";
 import { randomBytes } from "node:crypto";
 import { parts, price } from "../public/platform/parts.mjs";
 import { record } from "../engines/wallet.mjs";
@@ -77,6 +79,7 @@ function summary(db, id, p) {
     gains = 0,
     complete = true;
   for (const h of p.history) {
+    if (h.transfer) continue;
     if (h.amount < 0) {
       if (h.label.startsWith("Club dues · ")) continue;
       if (h.label.startsWith("Avatar · ")) spent -= h.amount;
@@ -121,6 +124,10 @@ function summary(db, id, p) {
     gains: complete ? gains : null,
     losses: complete ? gains - p.profit : null,
     skills: p.skills,
+    reaction:
+      ghost(p).mode !== "Disabled" && p.runs?.["Quick Draw"]
+        ? stats(p.runs["Quick Draw"])
+        : null,
   };
 }
 function read({ db, id, p, req }) {

@@ -31,7 +31,6 @@ const banner = (n) =>
   `<article class="banner b${n}">${art(n)}<strong>${n ? "PVN" : "PVP"}</strong><div>${n ? "Player vs NPC" : "Player vs player"}</div><button data-go="${n ? "PVN" : "PVP"}">${n ? "Play an NPC" : "Play a person"} &nbsp;→</button></article>`;
 import { shortcuts } from "../assets.mjs";
 export const previews = [
-  ["Quick Draw", "Reaction duel · Flint", "✦", "#ffc06b", "Quick-Draw"],
   ["Color Sequence", "Memory duel · Prism", "▦", "#59dcba", "Color-Sequence"],
   ["Number Sequence", "Recall duel · Digit", "7", "#70afff", "Number-Sequence"],
 ];
@@ -261,6 +260,18 @@ export function pvn({ button, s }) {
       h && (!h.status || h.status === "Tie") ? "Resume table →" : "Play now →",
     ) +
     "</article>" +
+    group(
+      entry(
+        "Quick Draw",
+        "Practice · NPC · ghost · live",
+        button(
+          "Quick Draw",
+          s.platform?.duels?.match ? "Resume" : "Play",
+          "primary",
+        ),
+        badge("✦", "#ffc06b"),
+      ),
+    ) +
     heading("Coming next") +
     group(
       previews

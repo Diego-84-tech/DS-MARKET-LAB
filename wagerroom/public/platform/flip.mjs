@@ -14,7 +14,7 @@ const back = '<div class="playing-card reverse"><b>W</b></div>';
 export function clubsView({ s, button, money, list, row }) {
   const { tiers, member } = s.platform.flip;
   return (
-    "<p>Flip the Card · Join for 30 days with virtual funds. The available balance requirement is checked at entry. No automatic renewal.</p>" +
+    "<p>Flip the Card and Quick Draw · Join for 30 days with virtual funds. The available balance requirement is checked at entry. No automatic renewal.</p>" +
     (member
       ? '<p class="good">' +
         tiers[member.id].name +

@@ -1,3 +1,9 @@
+## WagerRoom 0.5.3 — 2026-12-22
+
+- Open Quick Draw in PVN. Practice or challenge six NPCs, recorded runs and live rivals. Use existing public and club stakes. Show recorded reaction stats on eligible profiles.
+- Add swappable opponent portraits, passive participation, opt-in competitive ghost wallets, daily limits and a return summary. Keep direct challenges free.
+- 41 automated tests passed. Chromium and WebKit checks covered 320, 390, 768 and 1366 CSS pixels. Two local sessions verified live settlement and an offline ghost win using seeded practice history. Physical device testing remains open.
+
 ## WagerRoom 0.5.2 — 2026-12-22
 
 - Every winning Flip the Card wager returns the stake plus an equal profit at all tables. The odds show card probabilities. Picking the more likely side now gives players an advantage.

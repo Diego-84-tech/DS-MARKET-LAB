@@ -62,9 +62,10 @@ test("lobby follows game availability and never invents a match", () => {
   };
   assert.match(lobby(empty), /sample-game/);
 });
-test("PVN links to the playable card table and previews the other games", () => {
+test("PVN links to Quick Draw and the playable card table and previews the other games", () => {
   const view = pvn(ui);
   assert.match(view, /data-go="table"/);
+  assert.match(view, /data-go="Quick Draw"/);
   for (const [i, [name, , , , image]] of previews.entries()) {
     assert.ok(view.includes(name) && view.includes("preview/" + i));
     assert.ok(

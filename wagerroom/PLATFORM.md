@@ -1,9 +1,11 @@
-# WagerRoom 0.5.2 · Development
+# WagerRoom 0.5.3 · Development
 
-The shell coordinates guest sessions, navigation and wallet access. Platform features and game rules have separate registration paths. No new game ships in this release.
+The shell coordinates guest sessions, navigation and wallet access. Platform features and game rules have separate registration paths. Quick Draw is the first consumer of the shared ghost reserve and opponent helpers.
 
 | Change | Where to work | Verification |
 | --- | --- | --- |
+| Quick Draw | platform/duels.mjs manages queues, signals, reaction samples and settlement. engines/opponents.mjs separates performance from identity. public/platform/opponents.mjs can resolve a curated photoKey under images/opponents or use the profile portrait. | Try two browser sessions, false starts, expiry and repeated submissions. |
+| Ghosts | engines/ghosts.mjs reserves integer cents for one random match at a time. Daily limits use UTC at reservation. Reuse reserve and release in the same storage transaction as the challenger. | Verify disabled profiles, unique pairs, limits and money conservation. |
 | Flip the Card | engines/cards.mjs supplies a 52-card deck. platform/flip.mjs handles pre-dealt hidden hands. public/platform/odds.mjs calculates card chances and even-money returns independently on client and server. platform/limits.mjs owns the tier schedule. | Exhaust 44 × 51 deals and test repeat bets, ties, expiry, re-entry and wallet totals. |
 | Profile and portrait | platform/profiles.mjs builds read-only summaries from wallet and room records. public/platform/parts.mjs contains append-only style keys and virtual prices. portrait.mjs renders the layers. | Verify ownership, stale revisions, unreported matches, aliases and public data limits. |
 | Change the lobby | public/platform/lobby.mjs and lobby.css handle room views. Game shortcuts come from the catalog and public/assets.mjs. Preview images do not create playable entries. | Check private rooms stay out of Explore, filter status, invite entry and keyboard access. |
@@ -26,3 +28,10 @@ Keep command names distinct from built-in shell and room actions. Handle mutatio
 ## Release boundaries
 
 Current storage uses a shared Netlify development blob. A browser alias cannot establish one human per vote. The UI has no DS Hub login. Public release still needs durable per-player records, moderation and recovery, source verification and device testing. Create a separate production branch only with launch approval. Keep main reserved for Market Lab.
+
+
+### Quick Draw development boundaries
+
+The server picks the opponent and recorded attempt before the cue. The browser measures the tap after receiving a server signal. The server checks timing bounds and duplicates. This cannot prove a human tapped. Internet latency and rendering can affect results. Rapid identical inputs trigger a practice requirement. Guest cookies cannot reliably detect multiple accounts. Each ghost accepts at most one random duel per challenger per UTC day. Direct and record challenges never award funds.
+
+Named profiles default to Passive. Five valid attempts enable replay. Competitive requires consent, ten valid attempts and sufficient reserve. Up to 50 samples include false starts. Private ghost logs retain 100 settlements. The current UI lists the latest ten. Live matchmaking pairs equal stakes on the same tier. Queue expiry refunds, a missed cue loses against a valid response, and two invalid responses tie. Development still uses the existing Netlify Blobs store. DS Hub, shared Cloudflare saves and photo collection remain separate work.

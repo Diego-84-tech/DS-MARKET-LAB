@@ -49,6 +49,7 @@ ${mine ? button("studio", portrait(p.face) + '<span aria-label="Edit portrait">�
 ${p.bio ? "<p>" + escapeText(p.bio) + "</p>" : ""}
 ${mine ? '<div class="actions">' + button("edit", "Edit profile") + button("studio", p.face ? "Edit avatar" : "Create avatar", "primary") + "</div>" : ""}</div>
 <div class="record"><h3>PVP record</h3><div class="metrics">${metric("Wins", g.wins) + metric("Losses", g.losses) + metric("Draws", g.draws) + metric("Forfeits", g.forfeits)}</div></div></div>
+${p.reaction?.count ? '<div class="line stat"><span>Quick Draw · ' + p.reaction.best + " ms best · " + p.reaction.avg + " ms average</span>" + (!mine && p.reaction.count >= 5 ? button("challengeGhost/" + p.code, "Race ghost") : "") + "</div>" : ""}
 <div class="reports"><section><h3>Follow-through</h3>
 ${total ? bar("Completed", f.completed, total) + pair("Missed a report", f.missed) + pair("Reported • opponent silent", f.waiting) + pair("Reports disagreed", f.conflict) + "<small>Only ended, matched competitions count. Both players forfeit unresolved matches. Simulations never count as player wins.</small>" : "<p>No completed or expired matchups yet.</p>"}
 </section><section><h3>Results by activity</h3>

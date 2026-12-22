@@ -27,6 +27,7 @@ import views from "./generated/_views.mjs";
 import { leaderboard, challenge } from "./boards.mjs";
 import { outcome } from "./results.mjs";
 import { table, routeFlip, clubsView } from "./platform/flip.mjs";
+import { duelView, ghostView, routeDuel, bindDuel } from "./platform/duels.mjs";
 import { tables } from "./directory.mjs";
 import { lobby, pvp, pvn, previews } from "./platform/lobby.mjs";
 let roomTab = "explore",
@@ -105,7 +106,7 @@ function nav() {
         k,
         icon(k) + k,
         k === page ||
-          (page === "Flip the Card"
+          (["Flip the Card", "Quick Draw"].includes(page)
             ? k === "PVN"
             : k === "More" && !items.includes(page))
           ? "active"
@@ -185,7 +186,18 @@ function render() {
   let extra = button("create", "＋ Create PVP"),
     body = "";
   if (page === "Home") {
-    body = lobby(ui());
+    body =
+      (s.platform.duels.ghost.unread
+        ? button(
+            "My ghost",
+            "While you were away · " +
+              s.platform.duels.ghost.unread +
+              (s.platform.duels.ghost.unread === 1
+                ? " ghost match"
+                : " ghost matches"),
+            "full",
+          )
+        : "") + lobby(ui());
   } else if (page === "Markets") {
     body =
       '<div id="indices">' +
@@ -227,10 +239,30 @@ function render() {
           pollForm(ui());
   } else if (page === "Wallet") {
     extra = button("Profile");
-    body = `<div class="box stack"><div class="line"><div>Available<div class="num good">${money(p.cash)}</div></div><div>Betting P&amp;L<div class="num">${money(p.profit)}</div></div></div><p>Virtual dollars only. Rewards are excluded from betting profit.</p>${p.daily > now() ? "Daily reward in " + timer(p.daily) : button("daily", "Claim daily " + money(s.economy.daily), "primary")}${!p.cash && !s.holds.length && !(p.refill > now()) ? button("refill", "Emergency " + money(s.economy.refill) + " refill") : ""}</div>${activity(ui())}<h2>Activity</h2>${list(p.history.map((h) => row(h.label, new Date(h.now).toLocaleString() + " · Balance " + money(h.balance) + (h.detail ? "<br>" + h.detail : ""), '<strong class="' + (h.amount > 0 ? "good" : "") + '">' + money(h.amount) + "</strong>")).join(""))}`;
+    body =
+      button(
+        "My ghost",
+        "Ghost wallet · " + money(s.platform.duels.ghost.balance),
+        "full",
+      ) +
+      `<div class="box stack"><div class="line"><div>Available<div class="num good">${money(p.cash)}</div></div><div>Betting P&amp;L<div class="num">${money(p.profit)}</div></div></div><p>Virtual dollars only. Rewards are excluded from betting profit.</p>${p.daily > now() ? "Daily reward in " + timer(p.daily) : button("daily", "Claim daily " + money(s.economy.daily), "primary")}${!p.cash && !s.platform.duels.ghost.balance && !s.platform.duels.ghost.lock && !s.holds.length && !(p.refill > now()) ? button("refill", "Emergency " + money(s.economy.refill) + " refill") : ""}</div>${activity(ui())}<h2>Activity</h2>${list(p.history.map((h) => row(h.label, new Date(h.now).toLocaleString() + " · Balance " + money(h.balance) + (h.detail ? "<br>" + h.detail : ""), '<strong class="' + (h.amount > 0 ? "good" : "") + '">' + money(h.amount) + "</strong>")).join(""))}`;
   } else if (page === "Profile") {
     extra = button("Wallet");
-    body = personal(ui());
+    body =
+      button(
+        "My ghost",
+        "My ghost · " +
+          s.platform.duels.ghost.mode +
+          " · " +
+          money(s.platform.duels.ghost.balance),
+        "full",
+      ) + personal(ui());
+  } else if (page === "My ghost") {
+    extra = button("Profile");
+    body = ghostView(ui());
+  } else if (page === "Quick Draw") {
+    extra = button("PVN", "Leave");
+    body = duelView(ui());
   } else if (page === "Clubs") {
     extra = "";
     body = clubsView(ui());
@@ -267,6 +299,10 @@ function render() {
     "<footer>WagerRoom v" +
     s.version +
     " · Development · Virtual money only</footer>";
+  if (page === "Quick Draw") {
+    dispose();
+    cleanup = bindDuel(ui(), send);
+  }
   if ($(".tileset")) $(".tileset").scrollLeft = rail;
   tick();
 }
@@ -430,6 +466,7 @@ async function send(act, data = {}) {
         );
       }
     }
+    if (act === "duelStart" || act === "duelTap") window.scrollTo(0, 0);
     if (act === "lookup") {
       const profile = s.platform.profiles.found;
       const back = backRoom ? button("room/" + backRoom, "Back to room") : "";
@@ -505,7 +542,23 @@ async function send(act, data = {}) {
           button("close", "Done", "primary"),
       );
     } else modal.close();
+    if (act === "ghostSettings" || act === "ghostMove")
+      $("main").insertAdjacentHTML(
+        "afterbegin",
+        '<p class="good" role="status">' +
+          (act === "ghostMove" ? "Transfer complete" : "Settings saved") +
+          "</p>",
+      );
   } catch (e) {
+    if (act.startsWith("duel") || act.startsWith("ghost")) {
+      try {
+        await request();
+        render();
+      } catch {
+        if (page === "Quick Draw")
+          $("main").innerHTML = button("retry", "Reconnect");
+      }
+    }
     if (act.startsWith("flip") && s) {
       try {
         await request();
@@ -529,6 +582,8 @@ function go(k) {
     busy &&
     s &&
     [
+      "Quick Draw",
+      "My ghost",
       "Home",
       "PVP",
       "PVN",
@@ -585,6 +640,14 @@ function go(k) {
       render();
       window.scrollTo(0, 0);
     });
+  if (intent === "challengeGhost") {
+    page = "Quick Draw";
+    routeDuel("qd/rival/" + id, ui(), send);
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (intent === "qd")
+    return id === "seen" ? send("ghostSeen") : routeDuel(k, ui(), send);
   if (intent === "player") {
     backRoom = $("dialog[open] [data-go^='refresh/']")?.dataset.go.split(
       "/",
@@ -751,6 +814,16 @@ document.onsubmit = (e) => {
   }
   if (e.target.dataset.act === "openPosition") data.latest = true;
   if (s.active) data.round = s.active.id;
+  if (e.target.dataset.act === "ghostSettings") {
+    for (const key of ["limit", "target", "loss"])
+      data[key] = Number(data[key]) * 100;
+    data.matches = Number(data.matchLimit);
+    data.consent = data.consent === "on";
+  }
+  if (e.target.dataset.act === "ghostMove") {
+    if (!e.submitter) return;
+    data.amount = Number(data.amount) * 100 * Number(e.submitter.value);
+  }
   if (e.target.dataset.act === "lookup") backRoom = null;
   send(e.target.dataset.act, data);
 };
@@ -759,7 +832,7 @@ modal.oncancel = (e) => {
 };
 modal.onclose = () => {
   if (!modal.open) {
-    dispose();
+    if (page !== "Quick Draw") dispose();
   }
 };
 let lastUpdate = Date.now();
@@ -767,7 +840,7 @@ setInterval(tick, 250);
 setInterval(async () => {
   if (!s || busy || modal.open || s.active || document.hidden || $("main form"))
     return;
-  if (page === "Flip the Card") return;
+  if (page === "Flip the Card" || page === "Quick Draw") return;
   if (document.activeElement?.id === "room-filter") return;
   if (page !== "Markets" && Date.now() - lastUpdate < 7500) return;
   if (
