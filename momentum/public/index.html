@@ -94,6 +94,9 @@
       height: 155px;
       margin: 12px 0;
     }
+    #pressure svg {
+      height: 78px;
+    }
     #price {
       font-size: 34px;
       letter-spacing: -1px;
@@ -183,6 +186,21 @@
         min-height: 46px;
         padding: 6px;
       }
+      #rates {
+        display: flex;
+        gap: 6px;
+        margin: 12px 0 6px;
+      }
+      #rates button {
+        flex: 1;
+        min-height: 42px;
+        font-size: 15px;
+      }
+      #rates [aria-pressed="true"] {
+        color: #051911;
+        background: #48e9aa;
+        border-color: #48e9aa;
+      }
       #start {
         color: #54efb1;
         border-color: #359e79;
@@ -222,26 +240,38 @@
       ><button disabled id="reset">Reset</button>
     </div>
     <small
-      >Every 30 minutes each player starts with $100 again and keeps their
-      strategy history. Stop freezes the room. Reset saves this run and starts
-      the next one now.</small
+      >Each 15-minute market resets all traders to $100 and keeps their
+      learning. Traders who go broke wait until the reset. Reset saves this run
+      and starts the next one now.</small
     >
     <div role="alert" id="warning"></div>
     <article>
       <div class="left">
         <section>
           <div class="row"><b id="status"></b><small id="clock"></small></div>
-          <p>Momentum · 15 minutes at 100×</p>
+          <div id="rates" role="group" aria-label="Shared market speed">
+            <button disabled data-speed="1">1×</button>
+            <button disabled data-speed="2">2×</button>
+            <button disabled data-speed="5">5×</button>
+            <button disabled data-speed="10">10×</button>
+          </div>
+          <div class="row">
+            <small id="pace">15-minute market</small
+            ><small id="remaining"></small>
+          </div>
+          <p>Momentum index</p>
           <div class="row">
             <strong id="price"></strong><small id="open"></small>
           </div>
           <div id="graph"></div>
           <div class="row"><b id="quote"></b><small id="volume"></small></div>
+          <div id="pressure"></div>
+          <small>Above price · includes order impact</small>
         </section>
         <section>
           <h2>Latest trades</h2>
           <div id="tape"></div>
-          <small>Opposite orders close existing positions first.</small>
+          <small>Anonymous orders · average fill price</small>
         </section>
       </div>
       <section class="board">
@@ -264,9 +294,10 @@
       </details>
     </section>
     <footer>
-      Momentum v0.3.0 · Simulated funds only. The shared test continues until
+      Momentum v0.4.0 · Simulated funds only. The shared test continues until
       stopped. Each player trades directly with the simulated market. Manual
-      resets value open positions at the current quote.
+      resets use the liquidation value of open positions. Orders move contract
+      prices. The index moves independently.
     </footer>
   </main>
   <script type="module" src="room.js"></script>

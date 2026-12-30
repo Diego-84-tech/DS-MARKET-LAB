@@ -1,4 +1,4 @@
-import { simulate } from "./engine.mjs";
+import { simulate } from "./legacy.mjs";
 import { randomInt } from "node:crypto";
 import { writeFileSync, mkdirSync } from "node:fs";
 const dir = process.argv[2];

@@ -1,4 +1,6 @@
-# Momentum Room v0.1.0
+# Momentum Room v0.4.0
+
+## Archived batch workflow
 
 Standalone fictional replay using WagerRoom's synthetic Momentum feed. No wallet connection. Copy public/ to an empty output directory, then run `node batch.mjs OUTPUT_DIRECTORY` from this directory. An optional third argument after the output path sets the number of successive runs. Serve the output as static files. Keep generated reports outside version control. The repository root hosting configuration still targets WagerRoom.
 
@@ -25,3 +27,13 @@ Netlify Blobs holds the clock, seeds, strategy state and report references. A fi
 For standalone deployment stage this directory with the sibling wagerroom/platform/feed.mjs, run npm ci in the staged directory, and provide ignored deployment.mjs exporting start (milliseconds), seed (integer) and code (private random owner credential). Keep that module outside public. Preserve archived run JSON and runs.json in the staged public folder. Use this directory's Netlify configuration. The root WagerRoom site remains separate.
 
 Verification covered independent fills, settlement, frozen time and rollover beyond 16 rounds. An isolated Netlify preview verified Stop across reloads, resume, reset reports and learning transfer, rejected unauthorized requests and 375 and 1280 pixel layouts.
+
+## 0.4.0
+
+The shared test now runs one 15-minute simulated market per round. The clock defaults to 1×. The owner can switch to 2×, 5× or 10× without changing the positions. The previous engine finishes its current market and saves the report before all ten players begin with identical blank policies and $100. Archived reports stay accessible. No previous strategy assignments carry over.
+
+Every five simulated seconds each player scores holding, buying and selling on either side and selects a fraction up to the entire available balance or position. Zero cash with open positions still allows sales. Flat broke players wait. Orders clear in shuffled order against a logarithmic market maker with depth 100,000 hundredths of a contract. Orders affect contract prices. The underlying Momentum index settles contracts independently. Charts interpolate confirmed ticks. Players observe anonymous pressure and their own positions. Reports identify players for review.
+
+The policy explores independent weight variations each round and adjusts them based on profit compared with that player's running mean. Every reset replenishes cash and retains learning. Improvement is not guaranteed.
+
+Verified eight automated tests and 100 consecutive simulated markets. Tested the four rates and both charts in the isolated preview at 390 and 1280 pixels.

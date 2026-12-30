@@ -8,7 +8,7 @@ import {
   progress,
   snapshot,
 } from "./session.mjs";
-import { start, seed } from "./deployment.mjs";
+import { seed } from "./deployment.mjs";
 const key = "room";
 export function store() {
   return getStore({ name: "momentum-overnight", consistency: "strong" });
@@ -17,9 +17,14 @@ export async function update(action, detail = false) {
   const db = store();
   for (let retry = 0; retry < 5; retry++) {
     const old = await db.getWithMetadata(key, { type: "json" });
-    const s = old?.data ?? initial(start, seed),
+    const s = old?.data ?? initial(Date.now(), seed),
       now = Date.now();
-    if (!old || (action && action !== "tick") || progress(s, now) >= duration) {
+    if (
+      !old ||
+      (!s.speed && !s.boundary) ||
+      (action && action !== "tick") ||
+      progress(s, now) >= (s.boundary ?? duration)
+    ) {
       const save = async (report) => {
         const path = "report-" + report.number + "-" + crypto.randomUUID();
         await db.setJSON(path, report);

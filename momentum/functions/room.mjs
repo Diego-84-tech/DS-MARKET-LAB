@@ -1,3 +1,4 @@
+import { speedActions } from "../session.mjs";
 import { update, store } from "../store.mjs";
 import { code } from "../deployment.mjs";
 export default async (req) => {
@@ -26,7 +27,7 @@ export default async (req) => {
     )
       return new Response(null, { status: 403 });
     action = await req.text();
-    if (!["start", "stop", "reset"].includes(action))
+    if (!["start", "stop", "reset", ...speedActions].includes(action))
       return new Response(null, { status: 400 });
   }
   const detail =
