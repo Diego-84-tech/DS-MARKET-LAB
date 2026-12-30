@@ -9,3 +9,9 @@ One room of ten named players. Each starts with 10,000 cents. Every five simulat
 The batch computes all trades before playback. The browser follows wall time at 100x. No ongoing worker. JSON includes the seed, series, fills, snapshots and next roster. CSV contains final standings. All report data is fictional and visible to anyone with access to the site.
 
 Verified with npm test for reproducibility, ledger reconciliation, early exits and memory transfer. Browser checks at 375 and 1280 pixels covered replay, results, player details, version and downloads.
+
+## 0.2.0
+
+Each player now trades directly at a common synthetic quote calculated from index movement and remaining time. Player-specific random streams isolate decisions. Balances may grow or fall together. The overnight batch uses 16 consecutive 200-market runs with an exact 30-minute playback schedule per run. Follow clock selects the current report automatically. Selecting a run manually shows its results, including future outcomes.
+
+Verified solo versus group equivalence, settlement, reset and strategy transfer, 16 report files and 375/1280 pixel layouts.

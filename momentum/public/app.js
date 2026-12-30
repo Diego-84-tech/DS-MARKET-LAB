@@ -42,7 +42,7 @@ const table = (cols, rows) =>
         )
         .join("") +
       "</tbody></table>"
-    : "<p>Waiting for a match…</p>";
+    : "<p>Waiting for a trade…</p>";
 const list = await (await fetch("runs.json")).json();
 el("runs").innerHTML = list
   .map(({ n }) => '<option value="' + n + '">Run #' + n + "</option>")
@@ -55,16 +55,26 @@ let r,
   last = "",
   events = [];
 const name = (i) => r.players[i].name;
-async function load() {
+let request = 0;
+function current() {
+  return String((list.findLast((a) => a.start <= Date.now()) || list[0]).n);
+}
+async function load(follow = false) {
+  const id = ++request;
+  if (follow === true) el("runs").value = current();
+
   const path = "run-" + el("runs").value + ".json";
-  r = await (await fetch(path)).json();
+  const data = await (await fetch(path)).json();
+  if (id !== request) return;
+  r = data;
   el("json").href = path;
   limit = r.markets.length * 180;
   el("seek").max = limit;
   events = r.markets.flatMap((m, i) =>
     m.trades.map((t) => ({ ...t, market: i + 1, time: i * 180 + t.tick })),
   );
-  mode = "clock";
+  mode = follow === true ? "clock" : "paused";
+  offset = limit;
   last = "";
   render();
 }
@@ -109,14 +119,16 @@ function render() {
   show("delta", (diff >= 0 ? "+" : "") + fmt(diff));
   el("delta").className = diff < 0 ? "neg" : "";
   chart("graph", m.line.slice(0, t + 1), 180);
-  const trade = m.trades.filter((e) => e.tick <= t).at(-1);
+  const trade = {
+    cents: Math.round(50 + 49 * Math.tanh(diff / (18 * Math.sqrt(181 - t)))),
+  };
   show(
     "quote",
     trade
       ? "Above " + trade.cents + "¢ · Below " + (100 - trade.cents) + "¢"
       : "Awaiting first trade",
   );
-  show("volume", visible.length + " matches");
+  show("volume", visible.length + " trades");
   if (last === key) return;
   last = key;
   const cash = r.markets[k - 1]?.cash || Array(10).fill(10000),
@@ -155,14 +167,14 @@ function render() {
     .join("");
   el("tape").innerHTML =
     table(
-      ["Market", "Above buyer¹", "Below buyer¹", "Qty"],
+      ["Market", "Player", "Side¹", "Qty"],
       visible
         .slice(-5)
         .reverse()
         .map((e) => [
           e.market,
-          name(e.above) + " " + e.cents + "¢",
-          name(e.below) + " " + (100 - e.cents) + "¢",
+          name(e.player),
+          e.up ? "Above " + e.cents + "¢" : "Below " + (100 - e.cents) + "¢",
           e.qty,
         ]),
     ) + "<small>¹ Buying one side first closes any opposite position.</small>";
@@ -188,11 +200,11 @@ function render() {
   el("ledger").innerHTML = table(
     ["Market", "Time", "Action", "Qty", "Price"],
     visible
-      .filter((e) => [e.above, e.below].includes(i))
+      .filter((e) => e.player === i)
       .reverse()
       .flatMap((e) => {
-        const up = e.above === i,
-          sold = up ? e.sellBelow : e.sellAbove,
+        const up = e.up,
+          sold = e.sold,
           price = up ? e.cents : 100 - e.cents;
         return [
           ["Sell " + (up ? "Below" : "Above"), sold, 100 - price],
@@ -218,7 +230,7 @@ function render() {
       cash.filter((v) => !v).length +
       " eliminated · " +
       visible.length +
-      " matches. " +
+      " trades. " +
       (done
         ? "Final balances shown above."
         : "Downloads include final results."),
@@ -243,8 +255,7 @@ el("end").onclick = () => {
   render();
 };
 el("now").onclick = () => {
-  mode = "clock";
-  render();
+  load(true);
 };
 el("play").onclick = () => {
   const frame = +el("seek").value;
@@ -277,5 +288,8 @@ el("csv").onclick = () => {
     );
 };
 el("runs").onchange = load;
-await load();
-setInterval(render, 250);
+await load(true);
+setInterval(() => {
+  if (mode === "clock" && current() !== el("runs").value) load(true);
+  else render();
+}, 250);

@@ -13,8 +13,12 @@ export function roster() {
     }));
 }
 export function simulate(seed, start, agents = roster(), number = 1) {
-  let s = seed >>> 0;
-  const rand = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+  function stream(s) {
+    return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+  }
+  const streams = agents.map((p) =>
+    stream(seed ^ Math.imul(Number(p.id.slice(1)), 2654435761)),
+  );
   const players = structuredClone(agents),
     cash = players.map(() => 10000),
     markets = [];
@@ -34,65 +38,24 @@ export function simulate(seed, start, agents = roster(), number = 1) {
       const x = line[t],
         trend = x - line[Math.max(0, t - 8)],
         gap = x - open;
-      const bids = [],
-        asks = [];
+      const cents = Math.round(
+        50 + 49 * Math.tanh(gap / (18 * Math.sqrt(181 - t))),
+      );
       players.forEach(({ style, risk }, i) => {
-        if (rand() > 0.11) return;
+        const rand = streams[i];
+        if (rand() > 0.018) return;
         const bias = [trend, -trend, 48000 - x, gap, -gap][style];
-        const quote = Math.max(
-          1,
-          Math.min(
-            99,
-            Math.round(
-              50 +
-                43 * Math.tanh(gap / (18 * Math.sqrt(181 - t))) +
-                13 * Math.tanh(bias / 40) +
-                12 * (rand() - 0.5),
-            ),
-          ),
-        );
-        const buy =
-          pos[i] === 0
-            ? rand() < quote / 100
-            : pos[i] < 0
-              ? rand() < 0.68
-              : rand() < 0.32;
-        const price = buy ? quote : 100 - quote;
-        const qty = Math.min(
-          Math.floor(cash[i] / price) + Math.max(0, buy ? -pos[i] : pos[i]),
-          Math.ceil(risk * rand() * 3),
-        );
-        if (qty) (buy ? bids : asks).push({ i, quote, qty });
+        const up = bias + 24 * (rand() - 0.5) > 0;
+        const price = up ? cents : 100 - cents;
+        const sold = Math.max(0, up ? -pos[i] : pos[i]);
+        const qty =
+          sold +
+          Math.min(Math.floor(cash[i] / price), 1 + Math.floor(risk * rand()));
+        if (!qty) return;
+        cash[i] += 100 * sold - price * qty;
+        pos[i] += up ? qty : -qty;
+        trades.push({ tick: t, player: i, up, cents, qty, sold });
       });
-      bids.sort((a, b) => b.quote - a.quote);
-      asks.sort((a, b) => a.quote - b.quote);
-      while (bids.length && asks.length && bids[0].quote >= asks[0].quote) {
-        const a = bids[0],
-          b = asks[0],
-          i = a.i,
-          j = b.i,
-          p = Math.floor((a.quote + b.quote) / 2),
-          q = Math.min(a.qty, b.qty);
-        const sellBelow = Math.min(q, Math.max(0, -pos[i])),
-          sellAbove = Math.min(q, Math.max(0, pos[j]));
-        cash[i] += 100 * sellBelow - p * q;
-        cash[j] += 100 * sellAbove - (100 - p) * q;
-        pos[i] += q;
-        pos[j] -= q;
-        trades.push({
-          tick: t,
-          above: i,
-          below: j,
-          cents: p,
-          qty: q,
-          sellAbove,
-          sellBelow,
-        });
-        a.qty -= q;
-        b.qty -= q;
-        if (!a.qty) bids.shift();
-        if (!b.qty) asks.shift();
-      }
     }
     const outcome = Math.sign(line[180] - open);
     cash.forEach(
@@ -102,8 +65,7 @@ export function simulate(seed, start, agents = roster(), number = 1) {
             ? 50 * Math.abs(pos[i])
             : 100 * Math.max(0, pos[i] * outcome)),
     );
-    if (cash.some((v) => v < 0) || cash.reduce((a, b) => a + b) !== 100000)
-      throw Error("ledger mismatch");
+    if (cash.some((v) => v < 0)) throw Error("ledger mismatch");
     markets.push({
       line,
       trades,
@@ -112,10 +74,10 @@ export function simulate(seed, start, agents = roster(), number = 1) {
       cash: cash.slice(),
       change: cash.map((v, i) => v - before[i]),
     });
-    if (cash.filter((v) => v > 0).length <= 1) break;
   }
   const next = structuredClone(players);
   next.forEach((p, i) => {
+    const rand = streams[i];
     const result = p.memory[p.style];
     result.n++;
     result.total += cash[i] - 10000;
@@ -130,7 +92,7 @@ export function simulate(seed, start, agents = roster(), number = 1) {
     }
   });
   return {
-    version: "0.1.0",
+    version: "0.2.0",
     label: "Fictional simulation · rule-based agents",
     number,
     seed,

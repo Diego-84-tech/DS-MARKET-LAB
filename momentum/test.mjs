@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { simulate } from "./engine.mjs";
-test("replay, matching, settlement and reset", () => {
+test("replay, independent fills, settlement and reset", () => {
   const r = simulate(58, 0);
   assert.deepEqual(r, simulate(58, 0));
   assert.equal(r.markets.length, 200);
@@ -9,20 +9,12 @@ test("replay, matching, settlement and reset", () => {
     sold = 0;
   for (const m of r.markets) {
     const pos = cash.map(() => 0);
-    for (const {
-      above: a,
-      below: b,
-      qty: q,
-      cents: p,
-      sellAbove,
-      sellBelow,
-    } of m.trades) {
-      assert.notEqual(a, b);
-      cash[a] += sellBelow * 100 - q * p;
-      cash[b] += sellAbove * 100 - q * (100 - p);
-      sold += sellBelow + sellAbove;
-      pos[a] += q;
-      pos[b] -= q;
+    for (const { player: i, up, cents, qty, sold: closed } of m.trades) {
+      assert.equal(closed, Math.max(0, up ? -pos[i] : pos[i]));
+      const price = up ? cents : 100 - cents;
+      cash[i] += closed * (100 - price) - (qty - closed) * price;
+      sold += closed;
+      pos[i] += up ? qty : -qty;
       assert.ok(cash.every((v) => v >= 0));
     }
     assert.deepEqual(pos, m.pos);
@@ -42,4 +34,13 @@ test("replay, matching, settlement and reset", () => {
       (v, i) => v - next.markets[0].change[i] === 10000,
     ),
   );
+});
+test("trading alone yields identical results", () => {
+  const full = simulate(721, 0),
+    solo = simulate(721, 0, [full.players[0]]);
+  assert.deepEqual(
+    solo.markets.map((m) => m.cash[0]),
+    full.markets.map((m) => m.cash[0]),
+  );
+  assert.deepEqual(solo.next[0], full.next[0]);
 });
