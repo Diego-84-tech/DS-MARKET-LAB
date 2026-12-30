@@ -12,7 +12,13 @@ export function roster() {
       memory: styles.map(() => ({ n: 0, total: 0 })),
     }));
 }
-export function simulate(seed, start, agents = roster(), number = 1) {
+export function simulate(
+  seed,
+  start,
+  agents = roster(),
+  number = 1,
+  frames = 36000,
+) {
   function stream(s) {
     return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32;
   }
@@ -25,16 +31,16 @@ export function simulate(seed, start, agents = roster(), number = 1) {
   const prices = series(
     String(seed),
     index,
-    start + 200 * 180 * step,
-    36001,
+    start + frames * step,
+    frames + 1,
   ).map((p) => p.value);
-  for (let m = 0; m < 200; m++) {
+  for (let m = 0; m * 180 <= frames && m < 200; m++) {
     const line = prices.slice(m * 180, m * 180 + 181),
       open = line[0],
       trades = [],
       pos = cash.map(() => 0),
       before = cash.slice();
-    for (let t = 1; t < 180; t++) {
+    for (let t = 1; t < 180 && t < line.length; t++) {
       const x = line[t],
         trend = x - line[Math.max(0, t - 8)],
         gap = x - open;
@@ -57,6 +63,27 @@ export function simulate(seed, start, agents = roster(), number = 1) {
         trades.push({ tick: t, player: i, up, cents, qty, sold });
       });
     }
+    if (line.length < 181) {
+      const cents = quote(line);
+      const equity = cash.map(
+        (c, i) => c + Math.abs(pos[i]) * (pos[i] > 0 ? cents : 100 - cents),
+      );
+      return {
+        players,
+        styles,
+        markets,
+        line,
+        trades,
+        cash,
+        pos,
+        before,
+        equity,
+        cents,
+        next: frames
+          ? learn(players, equity, streams)
+          : structuredClone(players),
+      };
+    }
     const outcome = Math.sign(line[180] - open);
     cash.forEach(
       (v, i) =>
@@ -75,6 +102,21 @@ export function simulate(seed, start, agents = roster(), number = 1) {
       change: cash.map((v, i) => v - before[i]),
     });
   }
+  const next = learn(players, cash, streams);
+  return {
+    version: "0.3.0",
+    label: "Fictional simulation · rule-based agents",
+    number,
+    seed,
+    start,
+    players,
+    styles,
+    markets,
+    next,
+  };
+}
+
+function learn(players, cash, streams) {
   const next = structuredClone(players);
   next.forEach((p, i) => {
     const rand = streams[i];
@@ -91,15 +133,14 @@ export function simulate(seed, start, agents = roster(), number = 1) {
           : p.memory.map(score).indexOf(Math.max(...p.memory.map(score)));
     }
   });
-  return {
-    version: "0.2.0",
-    label: "Fictional simulation · rule-based agents",
-    number,
-    seed,
-    start,
-    players,
-    styles,
-    markets,
-    next,
-  };
+  return next;
+}
+export function quote(line) {
+  return Math.round(
+    50 +
+      49 *
+        Math.tanh(
+          (line.at(-1) - line[0]) / (18 * Math.sqrt(182 - line.length)),
+        ),
+  );
 }

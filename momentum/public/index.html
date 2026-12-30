@@ -169,73 +169,105 @@
       ><span class="tag">ROOM 01　/　10 AGENTS</span>
     </header>
     <div class="row">
-      <h1>Market replay</h1>
-      <select aria-label="Run" id="runs"></select>
+      <h1>Market test</h1>
+      <b id="state">Connecting…</b>
     </div>
-    <small>Simulated funds · $100 per player · 15-minute markets at 100×</small>
+    <style>
+      #controls {
+        display: flex;
+        gap: 7px;
+        margin: 12px 0;
+      }
+      #controls button {
+        flex: 1;
+        min-height: 46px;
+        padding: 6px;
+      }
+      #start {
+        color: #54efb1;
+        border-color: #359e79;
+      }
+      #stop {
+        color: #ff94a3;
+        border-color: #b85569;
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      #warning {
+        color: #ffac9d;
+      }
+      #reports {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      details {
+        padding: 12px 0;
+      }
+      summary {
+        cursor: pointer;
+      }
+      #rank button {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      #rank button span + span {
+        text-align: right;
+      }
+    </style>
+    <div id="controls">
+      <button disabled id="start">Start Test</button
+      ><button disabled id="stop">Stop</button
+      ><button disabled id="reset">Reset</button>
+    </div>
+    <small
+      >Every 30 minutes each player starts with $100 again and keeps their
+      strategy history. Stop freezes the room. Reset saves this run and starts
+      the next one now.</small
+    >
+    <div role="alert" id="warning"></div>
     <article>
       <div class="left">
         <section>
           <div class="row"><b id="status"></b><small id="clock"></small></div>
-          <p>Momentum index · <span id="open"></span></p>
-          <div class="row"><strong id="price"></strong><b id="delta"></b></div>
+          <p>Momentum · 15 minutes at 100×</p>
+          <div class="row">
+            <strong id="price"></strong><small id="open"></small>
+          </div>
           <div id="graph"></div>
-          <div class="row">
-            <span id="quote"></span><small id="volume"></small>
-          </div>
-          <p>
-            <input
-              id="seek"
-              aria-label="Replay position"
-              type="range"
-              min="0"
-            />
-          </p>
-          <div class="row">
-            <button id="play">Pause</button
-            ><button id="now">Follow clock</button
-            ><button id="end">Results</button>
-          </div>
+          <div class="row"><b id="quote"></b><small id="volume"></small></div>
         </section>
         <section>
           <h2>Latest trades</h2>
           <div id="tape"></div>
+          <small>Opposite orders close existing positions first.</small>
         </section>
       </div>
       <section class="board">
-        <div class="row">
-          <h2>Standings</h2>
-          <small>$100 start each</small>
-        </div>
-        <small id="ranknote"></small>
+        <h2>Standings</h2>
+        <small>Player · Position · Value including open contracts</small>
         <div id="rank"></div>
+        <p id="player"></p>
       </section>
     </article>
-    <section id="history">
-      <h2 id="person"></h2>
-      <div id="stats"></div>
-      <div id="curve"></div>
-      <div class="row">
-        <b>Trade history</b><small>Prices per contract</small>
-      </div>
-      <div class="scroll" id="ledger"></div>
-    </section>
     <section>
-      <h2>Run report</h2>
-      <p id="summary"></p>
-      <div class="row">
-        <a id="json" download>Full run · JSON</a
-        ><a id="csv" download="standings.csv">Standings · CSV</a>
-      </div>
+      <h2>Run history</h2>
+      <p>Download a report to see trades, balances and strategy changes.</p>
+      <p id="inspect" hidden>
+        <a href="/.netlify/functions/room?paused=1">Stopped run · JSON</a>
+      </p>
+      <div id="reports"></div>
+      <details>
+        <summary>Earlier simulation</summary>
+        <p><a href="archive.html">Original 16 precomputed replays</a></p>
+      </details>
     </section>
     <footer>
-      Momentum v0.2.0 · Fictional simulation with rule-based players. Each run
-      is calculated in advance and replayed over up to 30 minutes. Results and
-      downloads reveal the full run. Each player trades directly with the
-      simulated market. Winning contracts pay $1 and ties pay 50¢ per side.
-      Rankings update at settlement. Strategy choices carry forward when a new
-      run is generated.
+      Momentum v0.3.0 · Simulated funds only. The shared test continues until
+      stopped. Each player trades directly with the simulated market. Manual
+      resets value open positions at the current quote.
     </footer>
   </main>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="room.js"></script>
 </html>

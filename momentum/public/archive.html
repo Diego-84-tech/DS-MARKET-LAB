@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Momentum · Room 01</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #090e12;
+      color: #eef5f6;
+      font: 15px system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 1050px;
+      margin: auto;
+      padding: 22px 14px 60px;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-bottom: 20px;
+      border-bottom: 1px solid #27343b;
+    }
+    strong {
+      font-size: 20px;
+      letter-spacing: -0.7px;
+    }
+    em,
+    b,
+    a {
+      color: #48e9aa;
+      font-style: normal;
+    }
+    small,
+    p,
+    footer {
+      color: #a3b4be;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1.2px;
+      margin: 20px 0 4px;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0 0 10px;
+    }
+    section {
+      background: linear-gradient(140deg, #142129, #10171e);
+      border: 1px solid #293840;
+      border-radius: 18px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    button,
+    select,
+    a {
+      background: #1c2a32;
+      border: 1px solid #35454d;
+      color: #eef5f6;
+      padding: 10px;
+      border-radius: 10px;
+      font: 600 13px system-ui;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover,
+    button.active,
+    a:hover {
+      background: #143a31;
+      color: #6affe0;
+      border-color: #369774;
+    }
+    input {
+      width: 100%;
+      accent-color: #42e6ac;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: 155px;
+      margin: 12px 0;
+    }
+    #price {
+      font-size: 34px;
+      letter-spacing: -1px;
+    }
+    .neg {
+      color: #ff91a1;
+    }
+    .tag {
+      font: 700 11px monospace;
+      letter-spacing: 1px;
+      color: #54efb1;
+    }
+    .board button {
+      display: grid;
+      grid-template-columns: 24px 1fr auto;
+      align-items: center;
+      text-align: left;
+      width: 100%;
+      margin: 4px 0;
+      background-color: #101a21;
+    }
+    .board small {
+      display: block;
+      font-weight: 400;
+    }
+    .board button.active {
+      background: #14342e;
+    }
+    table {
+      width: 100%;
+      font-size: 13px;
+      border-collapse: collapse;
+    }
+    td,
+    th {
+      padding: 8px 2px;
+      text-align: right;
+      border-bottom: 1px solid #28353c;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    .scroll {
+      max-height: 250px;
+      overflow: auto;
+    }
+    footer {
+      margin-top: 20px;
+    }
+    #history svg {
+      height: 84px;
+    }
+    @media (min-width: 800px) {
+      article {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 16px;
+      }
+      .board {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .left {
+        grid-column: 1;
+        grid-row: 1;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong><em>↗</em> Momentum</strong
+      ><span class="tag">ROOM 01　/　10 AGENTS</span>
+    </header>
+    <div class="row">
+      <a href=".">Back to test</a><h1>Original replay</h1>
+      <select aria-label="Run" id="runs"></select>
+    </div>
+    <small>Simulated funds · $100 per player · 15-minute markets at 100×</small>
+    <article>
+      <div class="left">
+        <section>
+          <div class="row"><b id="status"></b><small id="clock"></small></div>
+          <p>Momentum index · <span id="open"></span></p>
+          <div class="row"><strong id="price"></strong><b id="delta"></b></div>
+          <div id="graph"></div>
+          <div class="row">
+            <span id="quote"></span><small id="volume"></small>
+          </div>
+          <p>
+            <input
+              id="seek"
+              aria-label="Replay position"
+              type="range"
+              min="0"
+            />
+          </p>
+          <div class="row">
+            <button id="play">Pause</button
+            ><button id="now">Follow clock</button
+            ><button id="end">Results</button>
+          </div>
+        </section>
+        <section>
+          <h2>Latest trades</h2>
+          <div id="tape"></div>
+        </section>
+      </div>
+      <section class="board">
+        <div class="row">
+          <h2>Standings</h2>
+          <small>$100 start each</small>
+        </div>
+        <small id="ranknote"></small>
+        <div id="rank"></div>
+      </section>
+    </article>
+    <section id="history">
+      <h2 id="person"></h2>
+      <div id="stats"></div>
+      <div id="curve"></div>
+      <div class="row">
+        <b>Trade history</b><small>Prices per contract</small>
+      </div>
+      <div class="scroll" id="ledger"></div>
+    </section>
+    <section>
+      <h2>Run report</h2>
+      <p id="summary"></p>
+      <div class="row">
+        <a id="json" download>Full run · JSON</a
+        ><a id="csv" download="standings.csv">Standings · CSV</a>
+      </div>
+    </section>
+    <footer>
+      Momentum v0.3.0 · Archived v0.2.0 reports · Fictional simulation with rule-based players. Each run
+      is calculated in advance and replayed over up to 30 minutes. Results and
+      downloads reveal the full run. Each player trades directly with the
+      simulated market. Winning contracts pay $1 and ties pay 50¢ per side.
+      Rankings update at settlement. Strategy choices carry forward when a new
+      run is generated.
+    </footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</html>

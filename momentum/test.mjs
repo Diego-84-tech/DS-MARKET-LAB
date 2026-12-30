@@ -44,3 +44,37 @@ test("trading alone yields identical results", () => {
   );
   assert.deepEqual(solo.next[0], full.next[0]);
 });
+import {
+  advance,
+  reset,
+  control,
+  initial,
+  snapshot,
+  duration,
+} from "./session.mjs";
+test("stop freezes trades and resets across devices, resume continues, then restart", async () => {
+  const s = initial(0, 51),
+    reports = [];
+  const save = (r) => reports.push(r);
+  const at = duration - 150;
+  control(s, "stop", at);
+  await advance(s, duration * 5, save);
+  assert.deepEqual(snapshot(s, at), snapshot(structuredClone(s), duration * 5));
+  control(s, "start", duration * 5);
+  await advance(s, duration * 5 + 150, save);
+  assert.equal(reports.length, 1);
+  assert.deepEqual(s.players, reports[0].next);
+  assert.ok(
+    snapshot(s, duration * 5 + 150).players.every((p) => p.cash === 10000),
+  );
+  await advance(s, 21 * duration, save);
+  assert.equal(reports.length, 16);
+  assert.ok(s.since !== null);
+  assert.equal(s.number, 17);
+  await reset(s, 21 * duration, save);
+  assert.equal(s.number, 18);
+  assert.deepEqual(s.players, reports.at(-1).next);
+  assert.ok(
+    snapshot(s, 21 * duration).players.every((p) => p.balance === 10000),
+  );
+});
